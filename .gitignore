@@ -1,0 +1,34 @@
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Test and build outputs
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+dist/
+build/
+*.egg-info/
+
+# Local environment settings; examples may be shared
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and local build caches
+node_modules/
+.vite/
+npm-debug.log*
+
+# Reproducible processed data; keep the empty directory
+/data/processed/*
+!/data/processed/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
