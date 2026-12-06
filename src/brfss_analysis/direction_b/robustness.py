@@ -16,7 +16,7 @@ B. 敏感性
    4) _IMPRACE(分州插补种族)替换 _RACEGR3 → 模块4 阶段1 OR1 重估
 
 输出: reports/results/direction_b/ T7a / T7b / T7c + 07 汇总 txt
-图: reports/figures/ F6_edge_stability.{png,svg}
+图: reports/b_figures/ F6_edge_stability.{png,svg}
 """
 
 from pathlib import Path
@@ -41,7 +41,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUTDIR = REPO_ROOT / "reports" / "results" / "direction_b"
-FIGDIR = REPO_ROOT / "reports" / "figures"
+FIGDIR = REPO_ROOT / "reports" / "b_figures"
 SEED = 42
 
 COL_HI = {"医保": "#2980b9", "个人医生": "#27ae60", "费用负担": "#8e44ad", "体检史": "#d35400"}

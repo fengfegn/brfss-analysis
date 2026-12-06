@@ -1,268 +1,214 @@
-# 美国成人肥胖率的空间格局与群体差异分析
+# 基于 BRFSS 加权估计的美国成人肥胖率多维特征分布及多病共存网络结构的分析与研究
 
-基于 BRFSS 2025 全量数据的加权估计。研究问题不是“什么导致肥胖”，而是**肥胖在哪些地方、哪些阶层、哪些人群中更集中，差距有多大，是否独立于年龄结构而存在**。
+本仓库是《大数据技术》课程设计的小组项目，基于美国 CDC 行为危险因素监测系统
+（BRFSS）2025 年全量数据，从两个互补方向分析美国成人肥胖问题。两个方向共享同一份
+原始数据，各自维护独立的清洗产物、分析代码与结果目录。
 
-课程方向：大数据分析（《大数据技术》课程设计）。本方向为**方向 A：空间格局与群体差异**，方向 B（多病共存网络）由组内另一位同学负责。
+**方向 A：肥胖的空间格局与群体差异。** 刻画肥胖率在州、收入、教育、城乡等维度上的
+分布差距，用集中指数衡量不平等程度，并检验这些差异在控制人口结构后是否仍然成立。
 
----
+**方向 B：肥胖人群的多病共存网络结构。** 以 10 种自报慢性病为节点构建加权共病网络，
+识别枢纽疾病、桥接疾病与走进多病共存网络的门户疾病，并检验网络结构在肥胖与非肥胖
+人群之间是否不同。
 
-## 一、研究问题
-
-1. **空间**：各州加权肥胖率差多少？差异是普遍存在还是由少数州拉动？
-2. **阶层**：收入、教育、种族不同，肥胖率差多少？梯度是否单调？
-3. **群体**：城乡、年龄、性别差异有多大？
-4. **独立性**：这些差异在控制年龄、性别、种族、城乡后是否仍然成立？
-
-## 二、数据
+## 一、数据集
 
 | 项 | 说明 |
 |---|---|
-| 来源 | 美国行为危险因素监测系统（BRFSS）2025 年 |
-| 原始规模 | 283 个字段；清洗后保留 22 个分析变量 |
-| 分析样本 | **355,120 条**记录，其中 BMI 与权重完整的 **322,558 条** |
-| 权重 | `_LLCPWT`（分析主权重） |
-| 设计变量 | `_STSTR`（2,081 层）、`_PSU`（19,276 个初级抽样单元） |
-| 清洗后数据 | `data/processed/vin_data.csv`（42 MB） |
+| 来源 | BRFSS 2025，CDC 公开发布 |
+| 原始规模 | 356,158 行、283 列，分层多阶段概率抽样 |
+| 获取方式 | `data/raw/README.md` 内有官方下载链接，原始文件不进仓库 |
 
-原始文件体积较大（约 300 MB），不纳入仓库；`data/raw/` 保留目录与获取说明。
+两个方向各有一份清洗产物，清洗规则不同，分析时互不复用：
 
-## 三、目录结构
+| 文件 | 行数 | 列数 | 口径 |
+|---|---|---|---|
+| `data/processed/vin_data.csv`（方向 A） | 355,120 | 22 | 剔除 1,038 行后整表保留 |
+| `data/processed/brfss2025_33变量_全样本.csv`（方向 B） | 356,158 | 33 | 字段级置空、零整行删除 |
+
+两份产物的肥胖率点估计接近（方向 A 为 33.33%，方向 B 为 33.5%），差异来自样本定义
+不同而非计算错误。方向 A 只保留 BMI 与权重完整的记录，方向 B 在每个估计内按变量
+成对删除。两个方向的所有总体估计均使用抽样权重 `_LLCPWT`。
+
+原始数据只覆盖 47 州 + 哥伦比亚特区 + 关岛 + 波多黎各，缺加利福尼亚、密西西比、
+内华达，州级图表需要注明。
+
+## 二、仓库结构
 
 ```text
 brfss-analysis/
 ├── data/
-│   ├── raw/                     # 原始数据（不提交，体积超限）
-│   │   └── README.md            # 数据来源与下载链接
-│   └── processed/vin_data.csv   # 清洗后的 22 变量分析表
-├── src/brfss_analysis/
-│   ├── config.py                # 路径与 .env 读取
-│   └── analysis/
-│       ├── db.py                # MySQL 读写
-│       ├── survey.py            # 加权估计与 PSU 集群自助法
-│       ├── models.py            # 加权 logistic、K-Means
-│       └── run_b.py             # 一键运行全部分析
-├── scripts/
-│   ├── load_mysql.py            # CSV -> MySQL 导入
-│   └── export_viz.py            # 生成可视化交付包
-├── sql/
-│   ├── schema.sql               # 建库、事实表、维表、结果表
-│   └── seed.sql                 # 州/收入/教育/种族/年龄维表种子数据
+│   ├── raw/                        # 原始数据获取说明
+│   └── processed/                  # 两方向各自的清洗产物 + 口径 README
+├── src/
+│   ├── preprocessing/
+│   │   └── build_direction_b_dataset.py   # 方向 B 清洗脚本（可重跑）
+│   ├── brfss_analysis/
+│   │   ├── config.py               # 方向 A 路径与数据库配置
+│   │   ├── direction_a/            # 方向 A 分析代码
+│   │   │   ├── db.py               # MySQL 访问层
+│   │   │   ├── survey.py           # 加权估计与 PSU 集群自助法
+│   │   │   ├── models.py           # 加权 logistic、K-Means
+│   │   │   ├── run_b.py            # 一键运行方向 A 全部分析
+│   │   │   └── scripts/
+│   │   │       ├── load_mysql.py   # CSV 导入 MySQL
+│   │   │       └── export_viz.py   # 生成可视化交付包
+│   │   └── direction_b/            # 方向 B 分析代码（七个模块）
+│   └── sql/                        # MySQL 建库脚本
+├── notebooks/direction_b/          # 方向 B 七个可执行 notebook
 ├── reports/
-│   └── results/
-│       └── direction_a/         # 方向 A 的分析结果 CSV
-│           └── viz/             # 交给可视化同学的交付包
-├── docs/
-│   ├── direction_a_proposal.md  # 方向 A 研究方案
-│   ├── direction_b_proposal.md  # 方向 B 研究方案
-│   ├── viz_brief.md             # 可视化任务说明
-│   └── viz_contract.md          # 可视化数据字段契约
-├── docker-compose.yml           # MySQL 8.0
-├── requirements.txt
-└── README.md
+│   ├── results/direction_a/        # 方向 A 结果 CSV 与 viz 交付包
+│   ├── results/direction_b/        # 方向 B 结果表 T1–T7 + 模块口径 README
+│   └── figures/                    # 方向 A 交互图交付位置（由可视化同学填充）
+        └──b_figures/               # 方向 B 定稿图 F1–F6（png + svg）
+├── docs/                           # 两方向研究方案与可视化说明
+├── docker-compose.yml              # MySQL 8.0
+├── pyproject.toml / uv.lock        # 方向 B 依赖（uv 管理）
+└── requirements.txt                # 方向 A 依赖（pip 管理）
 ```
 
-## 四、环境要求
+## 三、方向 A：空间格局与群体差异
 
-| 组件 | 版本 | 说明 |
-|---|---|---|
-| Python | 3.14（≥3.12 均可） | 依赖均有 cp314 wheel |
-| MySQL | 8.0（Docker） | 端口 3306 |
-| Docker + Compose | 任意较新版本 | 用于启动数据库 |
+### 研究问题
 
-## 五、快速开始
+肥胖率在州、收入、教育、种族维度上差多少，梯度是否单调；城乡与年龄群体差距有多大；
+这些差异在控制人口结构后是否仍然成立。
 
-```bash
-# 1. 安装 Python 依赖
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-
-# 2. 启动 MySQL（首次会自动建库、建表、灌维表）
-docker compose up -d --wait
-
-# 3. 导入 355,120 行数据（约 4 秒）
-.venv/bin/python scripts/load_mysql.py
-
-# 4. 运行全部分析（约 40 秒）
-PYTHONPATH=src .venv/bin/python -m brfss_analysis.analysis.run_b
-
-# 5. 导出可视化交付包
-.venv/bin/python scripts/export_viz.py
-```
-
-数据库密码写在 `.env`（已被 `.gitignore` 忽略），可在其中修改 `MYSQL_ROOT_PASSWORD`。
-
-## 六、方法
+### 方法
 
 | 分析 | 方法 | 产出 |
 |---|---|---|
-| 加权描述 | 按 `_LLCPWT` 计算加权率 | 州级、收入、教育、种族、年龄、城乡 |
-| 置信区间 | **层内 PSU 集群自助法**，500 次重抽 | 95% CI |
-| 不平等 | 集中指数（按收入排序） | CI 值 + 集中曲线 |
-| 归因 | 加权 logistic（州固定效应，PSU 聚类稳健标准误） | OR、AUC |
-| 分型 | 加权 K-Means（6 个行为变量，k=2..10） | 轮廓系数、类别画像 |
+| 加权描述 | 按 `_LLCPWT` 的加权率 | 州级与四个维度的梯度 |
+| 置信区间 | 层内 PSU 集群自助法，500 次重抽 | 95% CI |
+| 不平等 | 集中指数（按收入排序） | 指数、集中曲线 |
+| 归因 | 加权 logistic（PSU 聚类稳健标准误） | OR、AUC |
+| 分型 | 加权 K-Means（行为变量，k 从 2 到 10） | 轮廓系数、类别画像 |
 
-关键实现：先把个体数据聚合到 PSU 层级，重抽样时只对 PSU 求和，使 500 次自助法从十几分钟降到几秒。
+分析先聚合到 PSU 层级再重抽样，500 次自助从十几分钟降到几秒。个体数据经 MySQL
+事实表流转，结果表写回数据库。
 
-## 七、主要结果
+### 运行
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+docker compose up -d --wait                                   # 首次自动建库灌维表
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.load_mysql
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.run_b
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.export_viz
+```
+
+数据库密码写在 `.env`（已被 gitignore 忽略）。`vin_data.csv` 不在仓库内，按
+`data/raw/README.md` 下载原始数据后需先得到该清洗产物。
+
+## 四、方向 B：多病共存网络结构
+
+### 研究问题
+
+肥胖人群体内 10 种慢性病如何连成网；哪些病是枢纽、桥接者与门户；网络结构在肥胖与
+非肥胖人群之间是否不同；网络位置是否携带超越患病数量的健康负担信息。
+
+分析以五个预注册假设组织（H1 枢纽、H2 桥、H3 结构差异、H4 门户、H5 加速衰老），
+结论以预注册口径加敏感性分析双重报告。
+
+### 模块流水线
+
+| 模块 | 内容 | 结果表 | 图 |
+|---|---|---|---|
+| 1 变量重构 | 编码核验与加权患病率 | T1、T1b | — |
+| 2 关联结构 | 45 对加权 tetrachoric 加 lift | A 系列、pairwise | — |
+| 3 网络与社区 | Louvain、中心性、PSU 自助稳定性 | T2 系列 | F1 |
+| 4 门户疾病 | 两阶段加权 logistic | T4 | F2 |
+| 5 分层对比 | 肥胖与非肥胖子网、1,000 次置换 | T3 系列 | F3、F4 |
+| 6 负担回归 | 网络嵌入度到健康损失天数 | T6、T6b | F5 |
+| 7 稳健性 | 就医可及性分层、权重与定义敏感性 | T7 系列 | F6 |
+
+### 运行
+
+```bash
+uv sync                                                      # 安装方向 B 依赖
+uv run python src/preprocessing/build_direction_b_dataset.py # 重建清洗数据
+uv run python -m brfss_analysis.direction_b.recoding         # 依次运行七个模块
+uv run python -m brfss_analysis.direction_b.association
+uv run python -m brfss_analysis.direction_b.network
+uv run python -m brfss_analysis.direction_b.gateway
+uv run python -m brfss_analysis.direction_b.stratified
+uv run python -m brfss_analysis.direction_b.burden
+uv run python -m brfss_analysis.direction_b.robustness
+```
+
+七个 notebook 在 `notebooks/direction_b/` 下，每个对应一个模块，已全部执行并纳入
+版本管理。全链路重跑约需 20 分钟。
+
+## 五、主要结果
+
+### 方向 A
 
 | 指标 | 结果 |
 |---|---|
-| 总体加权肥胖率 | **33.33%**（95% CI 33.02–33.68） |
-| 州级范围 | 阿拉巴马 39.68% ～ 哥伦比亚特区 24.12%，极差 **15.6pp** |
-| 收入端点差 | 最低档 36.84% → 最高档 24.08%，差 **12.8pp**，且非单调（第 2 档最高） |
-| 城乡差 | 城市 32.87% vs 农村 39.31%，差 **6.4pp** |
-| 教育端点差 | 未高中毕业 37.50% → 大学毕业 27.75% |
-| 集中指数 | **−0.055**（95% CI −0.061 ～ −0.048），肥胖偏向低收入 |
-| 加权 logistic | n=265,174，AUC 0.637；最高收入档 OR 0.66 [0.60, 0.73] |
-| 聚类 | k=9，轮廓系数 0.495，各类肥胖率 28.0%–48.9% |
+| 总体加权肥胖率 | 33.33%，95% CI 33.02 至 33.68 |
+| 州级极差 | 阿拉巴马 39.68% 对哥伦比亚特区 24.12%，差 15.6 个百分点 |
+| 收入端点差 | 最低档 36.84% 对最高档 24.08%，差 12.8 个百分点，非单调 |
+| 城乡差 | 农村 39.31% 对城市 32.87%，差 6.4 个百分点 |
+| 集中指数 | −0.055，95% CI −0.061 至 −0.048，肥胖偏向低收入人群 |
+| 加权 logistic | AUC 0.637，最高收入档 OR 0.66 |
+| 行为聚类 | k 等于 9，轮廓系数 0.495，各类肥胖率 28.0% 至 48.9% |
 
-## 八、输出文件
+### 方向 B
 
-### 分析结果 `reports/results/direction_a/`
-
-| 文件 | 内容 |
+| 指标 | 结果 |
 |---|---|
-| `overall_rate.csv` | 总体加权率与 CI |
-| `state_rate.csv` | 50 个州/属地的加权率、样本量、CI |
-| `gradients.csv` | 收入、教育、种族、年龄、城乡五个维度的梯度 |
-| `concentration.csv` / `concentration_curve.csv` | 集中指数与曲线 |
-| `state_income_matrix.csv` | 州 × 收入交叉矩阵 |
-| `logit.csv` | 加权 logistic 的 OR 与稳健 CI |
-| `silhouette.csv` / `cluster_profile.csv` | 聚类选 k 与类别画像 |
+| 网络主干 | 心血管与代谢簇，心梗或冠心病为强度中心，慢阻肺为桥 |
+| 结构等价 | 肥胖与非肥胖子网密度同为 0.29，置换 p 等于 0.997 |
+| 门户疾病 | 糖尿病两阶段综合分断档第一，OR1 为 2.30，OR2 为 2.98 |
+| 负担分裂 | 耦合强度对躯体负担 OR 1.31，对心理负担 OR 0.37，方向相反 |
+| 稳健性 | 高可及性层边排序与主网 Spearman 相关 0.992 至 0.999 |
 
-### 可视化交付 `reports/results/direction_a/viz/`
+方向 B 的假设裁决：H4 成立（修正评分下糖尿病为第一门户），H1、H2、H3、H5 不成立。
+四个假设同向证伪构成总叙事——肥胖是风险放大器，不是网络重接线者。
 
-7 个 CSV + `kpi.json` + `manifest.json`（共 9 个文件），字段说明见 [docs/viz_contract.md](docs/viz_contract.md)。可视化同学无需连接数据库。
+## 六、可视化交付与文档索引
 
-## 九、数据库设计
+| 文档 | 内容 |
+|---|---|
+| `docs/direction_a_proposal.md` | 方向 A 研究方案 |
+| `docs/direction_b_proposal.md` | 方向 B 研究方案 |
+| `docs/a_viz_brief.md` / `docs/a_viz_contract.md` | 方向 A 可视化任务说明与字段契约 |
+| `docs/b_viz_brief.md` / `docs/b_viz_contract.md` | 方向 B 可视化说明与字段契约 |
+| `data/processed/README_direction_b.md` | 方向 B 清洗产物口径与校验记录 |
 
-```text
-dim_state / dim_income / dim_edu / dim_race / dim_age
-                     │
-              fact_obesity（355,120 行）
-                     │
-        result_state_rate / result_gradient
-```
+方向 A 的交互图由可视化同学交付到 `reports/figures/`，数据源是
+`reports/results/direction_a/viz/`。方向 B 的六张定稿图在 `reports/b_figures/`，
+每张图的数据源文件与规格见 `docs/b_viz_brief.md`。
 
-- 事实表含生成列 `obese`（`bmi_cat = 4`），避免重复存储；
-- 索引：州、收入、州×收入；
-- 演示视图：`v_obesity_by_state`、`v_obesity_by_income`。
+## 七、环境与依赖
 
-## 十、已知限制
+| 组件 | 说明 |
+|---|---|
+| Python | 方向 B 要求 3.12 至 3.12.x，由 uv 按 `pyproject.toml` 锁定；方向 A 在 3.14.4 上验证通过 |
+| uv | 方向 B 依赖管理，锁定文件 `uv.lock` |
+| pip + venv | 方向 A 依赖管理，`requirements.txt` |
+| MySQL 8.0 | 仅方向 A 使用，Docker 启动 |
+| networkx / samplics / statsmodels | 方向 B 核心依赖 |
+| PyMySQL / pyarrow / scikit-learn | 方向 A 核心依赖 |
 
-- 数据覆盖 **47 州 + DC + 关岛 + 波多黎各**，缺加州、密西西比、内华达；美国地图会缺块，需在图注说明。
-- 横截面数据，**只能报告关联，不能做因果推断**。
-- 收入变量只有 7 档，集中曲线因此只有 8 个点，不做插值。
-- 加权 logistic 的 AUC 为 0.637，人口学变量对肥胖的解释力有限，不宜过度解读。
-- 自助法在层内对 PSU 重抽，未使用 BRFSS 官方方差估计程序，CI 为近似值。
+两套依赖并存是历史合并的结果：方向 B 的计算集中在抽样调查估计与网络分析，方向 A
+增加了数据库链路。后续若要统一，建议以 uv 合并依赖并把方向 A 的数据库访问改为
+可选组件。
 
-## 十一、参考
+## 八、已知限制
+
+- 横截面数据，两个方向都只报告关联，不作因果推断。
+- 州级覆盖缺三个州，地图类图表必须注明口径。
+- 收入只有 7 档，方向 A 的集中曲线只有 8 个点，不做插值。
+- 方向 A 加权 logistic 的 AUC 为 0.637，人口学变量对肥胖的解释力有限。
+- 方向 B 的社区结论是弱分割（Q 等于 0.045），且依赖 tetrachoric 边权口径，换
+  lift 定义后社区消失。
+- 方向 B 的自报确诊存在漏诊风险，就医可及性分层已部分排除，残余构成效应无法
+  完全分离。
+- 疾病状态与肥胖同源于自报，方向 B 的横断面关联仍可能受共同方法偏倚影响。
+
+## 九、参考
 
 - CDC BRFSS 2025 数据与代码本：<https://www.cdc.gov/brfss/annual_data/annual_2025.html>
-- BRFSS 历年数据与代码本汇总：<https://www.cdc.gov/brfss/annual_data/annual_data.htm>
-
-
-# 研究目标
-
-**研究目标是刻画肥胖在地理、阶层、群体三个维度上的分布差异，并通过量级比较与多因素控制，判断哪些差异是真实且独立的特征，以及这种差异有何政策含义。**
-**先画出肥胖在不同地方、不同阶层、不同人群里的分布，然后回答两个问题：哪个维度差得更多？这些差异是不是因为“人本来就不一样”造成的？**
-本文刻画肥胖在地理、阶层与群体三个维度的分布差异（描述），通过量级比较判断各维度的相对重要性（比较），并以加权回归与稳健性检验确认差异的独立性（归因）。
-
-全数据集共 283 列，但**最多只需要 41 个变量**就能完整支撑这份报告的所有分析。其余 242 个字段要么缺失率超过 90%，要么与选题无关。
-
-## 最大变量集：41 个，按 8 组划分
-
-### 组 1｜结局（2 个）
-
-| 变量 | 用途 | 缺失 |
-|---|---|---|
-| `_BMI5CAT` | 主用，4=肥胖 | 9.12% |
-| `_BMI5` | 连续 BMI，用于极端值核查 | 9.12% |
-
-### 组 2｜空间（4 个）
-
-| 变量 | 用途 | 缺失 |
-|---|---|---|
-| `_STATE` | 州级估计（注意包含 DC、72=PR、66=GU） | 0% |
-| `_URBSTAT` | 1=城市，2=农村 | 1.51% |
-| `_METSTAT` | 都市区标识，用于城乡交叉验证 | 1.51% |
-| `MSCODE` | 大都市状态细分（1=MSA中心城区，3=非MSA，5=非MSA非adjacent） | **81.37%** |
-
-> 关于 MSCODE：它只问固话样本，所以 81% 缺失。**不建议使用**；列在这里是为了提醒你，不要误以为它是完整的城乡变量。
-
-### 组 3｜阶层（2 个核心 + 1 个扩展）
-
-| 变量 | 用途 | 缺失（分析样本） |
-|---|---|---|
-| `_INCOMG1` | 收入 7 档，**9=拒答必须置缺失** | **16.22%** |
-| `_EDUCAG` | 教育 4 档，9=拒答 | 0.34% |
-| `FOODSTMP` | 食品券，用于社会阶层扩展 | **69.8%** |
-
-> `FOODSTMP` 缺失近 70%，只能当补充说明，不能做主分析。
-
-### 组 4｜人口学（4 个）
-
-| 变量 | 用途 | 缺失 |
-|---|---|---|
-| `_AGEG5YR` | 年龄 14 组（1=18–24，5=40–44，9=60–64，14=85+） | 0% |
-| `_AGE_G` | 年龄 6 组，备用简化 | 0% |
-| `SEXVAR` | 1=男，2=女 | 0% |
-| `_RACEGR3` | 种族 5 组，9=拒答 | 1.84% |
-
-### 组 5｜设计变量（4 个，这是你选题的关键）
-
-| 变量 | 用途 | 数量 |
-|---|---|---|
-| `_LLCPWT` | **分析主权重，所有估计必须用它** | 缺失 0% |
-| `_STSTR` | 分层，自助法按层构造 | 2,074 层（分析样本 2,066） |
-| `_PSU` | 初级抽样单元，重抽样单位 | 17,110 个（分析样本 16,977） |
-| `_LLCPWT2` | 第二权重（2011+ 起使用），用于敏感性对照 | 缺失 0% |
-
-> `_LLCPWT2` 是 BRFSS 的“次权重”，只在少数情况下使用。**主分析用 `_LLCPWT`**，把它列进来是为了回答“为什么不用另一个权重”这类追问。
-
-### 组 6｜行为（6 个，用于聚类和控制）
-
-| 变量 | 风险编码 | 缺失 |
-|---|---|---|
-| `_TOTINDA` | 2=无运动 | 0.28% |
-| `_RFSMOK3` | 2=现吸烟 | 5.75% |
-| `_RFBING6` | 2=暴饮 | 8.19% |
-| `_FRTLT1A` | 2=水果不达标 | 13.05% |
-| `_VEGLT1A` | 2=蔬菜不达标 | 15.04% |
-| `SLEPTIM1` | **只剔除 77/99**，9 小时是真实值 | 4.34% |
-
-### 组 7｜健康结果（3 个，用于“共病 → 肥胖”扩展）
-
-| 变量 | 用途 | 缺失 |
-|---|---|---|
-| `GENHLTH` | 自评健康 1-5 | 0.03% |
-| `DIABETE4` | 糖尿病 | 0.02% |
-| `_MICHD` | 心梗或冠心病（已合并） | 1.1% |
-
-> 如果要做完整共病分析，还可以加 `CVDSTRK3`、`CHCCOPD3`、`ADDEPEV3`、`HAVARTH4`、`CHCKDNY2`、`ASTHMA3`，但身体质量指数（BMI）型选题用不到这么多。
-
-### 组 8｜审计用（1 个）
-
-| 变量 | 用途 | 缺失 |
-|---|---|---|
-| `_IMPRACE` | 分州插补的种族，用于评估插补影响 | 0% |
-
-## 必须避开的 5 个陷阱
-
-| 变量 | 陷阱 |
-|---|---|
-| `_AGEG5YR` | **9 是有效年龄段（60–64 岁）**，不是缺失；40–44 岁是 5 |
-| `SLEPTIM1` | **9 小时是真实值**，只有 77/99 算缺失 |
-| `_STATE` | 50 个取值里含 DC 和 2 个属地，不是 50 州 |
-| `_URBSTAT` | **2 才是农村**，方向别弄反 |
-| `MSCODE` | 只问固话样本，81% 缺失，不能当城乡变量 |
-
-## 三档建议
-
-| 档位 | 变量数 | 内容 |
-|---|---|---|
-| **最小可用** | 10 | 结局 1 个 + 空间 2 个 + 阶层 2 个 + 人口学 2 个 + 权重 1 个 + 设计 2 个 |
-| **推荐** | 22 | 上面 10 个 + 行为 6 个 + 健康 3 个 + `_BMI5`/`_AGE_G`/`_IMPRACE` |
-| **最大** | 41 | 加上 `_METSTAT`、`_LLCPWT2`、`MSCODE`、`FOODSTMP` 等扩展字段 |
-
-**建议按 22 个走**，这正好覆盖你报告里所有已实现的分析（州级、阶层、集中指数、城乡、递进回归、聚类）。其余 19 个是“被问到时的备选答案”，不必真的写进代码。
+- BRFSS 历年数据汇总：<https://www.cdc.gov/brfss/annual_data/annual_data.htm>

@@ -11,7 +11,7 @@
 模型:二项 GLM,freq_weights=_LLCPWT + PSU cluster-robust SE(模块 4 已验证);
       辅助:不健康天数 负二项 GLM(alpha=1)。
 输出: reports/results/direction_b/ T6_burden.csv + 06 汇总 txt
-图: reports/figures/ F5_burden_forest.{png,svg}
+图: reports/b_figures/ F5_burden_forest.{png,svg}
 """
 
 from pathlib import Path
@@ -36,7 +36,7 @@ plt.rcParams["axes.unicode_minus"] = False
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW = REPO_ROOT.parent / "LLCP2025.csv"
 OUTDIR = REPO_ROOT / "reports" / "results" / "direction_b"
-FIGDIR = REPO_ROOT / "reports" / "figures"
+FIGDIR = REPO_ROOT / "reports" / "b_figures"
 
 KEYS = [k for k in NODES_11 if k != "fairpoor"]
 DEMO_BEHAV = ("C(age) + C(sex) + C(race) + C(income) + C(edu) + C(emp)"

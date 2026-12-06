@@ -1,7 +1,7 @@
 """阶段 B：加权估计、集中指数、加权 logistic 与聚类。
 
 运行：
-    .venv/bin/python -m brfss_analysis.analysis.run_b
+    PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.run_b
 """
 
 from __future__ import annotations
@@ -11,9 +11,9 @@ import time
 import numpy as np
 import pandas as pd
 
-from brfss_analysis.analysis import db
-from brfss_analysis.analysis.models import cluster_profiles, fit_logit
-from brfss_analysis.analysis.survey import SurveyDesign, weighted_rate
+from brfss_analysis.direction_a import db
+from brfss_analysis.direction_a.models import cluster_profiles, fit_logit
+from brfss_analysis.direction_a.survey import SurveyDesign, weighted_rate
 from brfss_analysis.config import RESULTS_DIR
 
 REPS = 500

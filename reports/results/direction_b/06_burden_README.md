@@ -42,7 +42,7 @@ cnt 与 load 相关 r=0.70,VIF=1.96,共线可控。
 | `T6_burden.csv` | 3 结局 × 3 暴露的 OR/CI/p |
 | `T6b_nb_days.csv` | 天数负二项 IRR(辅助) |
 | `06_burden_summary.txt` | 汇总镜像(含 VIF) |
-| `../../reports/figures/F5_burden_forest.{png,svg}` | 九行森林图(按结局着色) |
+| `../../reports/b_figures/F5_burden_forest.{png,svg}` | 九行森林图(按结局着色) |
 
 ## 局限
 

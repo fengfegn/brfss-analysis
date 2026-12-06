@@ -13,7 +13,7 @@
   (MB=节点缺失掩码, YM=NaN→0;QB=Σw·双present, U=Σw·y_a·b present,
    T=Σw·y_a·y_b),避免 pandas 逐对循环。
 输出: reports/results/direction_b/ T3a–T3e + 05 汇总 txt
-图: reports/figures/ F3_stratified_metrics.{png,svg} F4_age_density.{png,svg}
+图: reports/b_figures/ F3_stratified_metrics.{png,svg} F4_age_density.{png,svg}
 """
 
 from pathlib import Path
@@ -34,7 +34,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUTDIR = REPO_ROOT / "reports" / "results" / "direction_b"
-FIGDIR = REPO_ROOT / "reports" / "figures"
+FIGDIR = REPO_ROOT / "reports" / "b_figures"
 B_BOOT, B_PERM, SEED = 200, 1000, 42
 
 KEYS = [k for k in NODES_11 if k != "fairpoor"]
