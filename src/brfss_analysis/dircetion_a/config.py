@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 PROCESSED_CSV = DATA_DIR / "processed" / "vin_data.csv"
 RESULTS_DIR = ROOT / "reports" / "results" / "direction_a"
 VIZ_DIR = RESULTS_DIR / "viz"
-SQL_DIR = ROOT / "sql"
+SQL_DIR = ROOT / "src" / "sql"
 ENV_FILE = ROOT / ".env"
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)

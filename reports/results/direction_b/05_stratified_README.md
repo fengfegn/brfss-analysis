@@ -47,8 +47,8 @@
 | `T3d_permutation.csv` | 置换检验观测差与 p |
 | `T3e_matrix_correlation.csv` | ρ 向量相关(肥胖18-44 vs 非肥胖各带;含非肥胖内部对照) |
 | `05_stratified_summary.txt` | 控制台汇总镜像 |
-| `../../reports/figures/F3_stratified_metrics.{png,svg}` | 两组三指标对比(带 CI) |
-| `../../reports/figures/F4_age_density.{png,svg}` | 年龄-密度轨迹 + 矩阵相关 |
+| `../../reports/b_figures/F3_stratified_metrics.{png,svg}` | 两组三指标对比(带 CI) |
+| `../../reports/b_figures/F4_age_density.{png,svg}` | 年龄-密度轨迹 + 矩阵相关 |
 
 ## 局限
 

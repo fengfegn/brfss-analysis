@@ -8,7 +8,7 @@
   重估 55 对 rho → 重跑 Louvain;稳定性 = 节点共聚类频率矩阵 + 与主划分的 NMI
 输出( reports/results/direction_b/ ):
   T2_centrality.csv / T2b_communities.csv / T2c_coclustering.csv / 03_network_summary.txt
-图( reports/figures/ ):
+图( reports/b_figures/ ):
   F1_comorbidity_network.png + .svg
 """
 
@@ -34,7 +34,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUTDIR = REPO_ROOT / "reports" / "results" / "direction_b"
-FIGDIR = REPO_ROOT / "reports" / "figures"
+FIGDIR = REPO_ROOT / "reports" / "b_figures"
 B_BOOT = 200
 SEED = 42
 

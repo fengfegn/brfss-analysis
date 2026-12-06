@@ -47,7 +47,7 @@ OR₁=2.30(行为调整后 2.19,仅 4.8% 经行为中介)、OR₂=2.98。
 |---|---|
 | `T4_gateway.csv` | 10 病 × (OR1, CI, 行为调整 OR1, OR2, CI, z1, z2, G/G_sum/G_min 及排名, N, 事件数) |
 | `04_gateway_summary.txt` | 控制台汇总镜像(含 SE 验证记录) |
-| `../../reports/figures/F2_gateway_forest.{png,svg}` | 双面板森林图(按 G 排序,标注 G 值) |
+| `../../reports/b_figures/F2_gateway_forest.{png,svg}` | 双面板森林图(按 G 排序,标注 G 值) |
 
 ## 局限
 

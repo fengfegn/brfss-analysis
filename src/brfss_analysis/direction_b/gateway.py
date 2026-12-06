@@ -11,7 +11,7 @@
 行为变量(运动/吸烟/睡眠)作为 OR₁ 的行为调整敏感性列出现一次
 (肥胖→行为→病的中介路径,主分析给总效应,敏感性给直接效应)。
 输出: reports/results/direction_b/ T4_gateway.csv + 04 汇总 txt
-图: reports/figures/ F2_gateway_forest.{png,svg}
+图: reports/b_figures/ F2_gateway_forest.{png,svg}
 """
 
 from pathlib import Path
@@ -33,7 +33,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUTDIR = REPO_ROOT / "reports" / "results" / "direction_b"
-FIGDIR = REPO_ROOT / "reports" / "figures"
+FIGDIR = REPO_ROOT / "reports" / "b_figures"
 
 KEYS = [k for k in NODES_11 if k != "fairpoor"]
 LABELS = {k: v[0] for k, v in NODES_11.items()}

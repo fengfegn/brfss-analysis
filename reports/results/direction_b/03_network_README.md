@@ -32,7 +32,7 @@
 | `T2c_coclustering.csv` | 200 次自助的节点共聚类频率矩阵(11×11 中疾病子块) |
 | `T2d_edge_bootstrap_ci.csv` | top 6 强边的 rho 自助均值/SD/CI |
 | `03_network_summary.txt` | 控制台汇总镜像 |
-| `../../reports/figures/F1_comorbidity_network.{png,svg}` | 网络图:节点大小∝strength,红虚线=跨社区桥 |
+| `../../reports/b_figures/F1_comorbidity_network.{png,svg}` | 网络图:节点大小∝strength,红虚线=跨社区桥 |
 
 ## 关键数字(全样本预览;H1/H2 正式裁决见模块 5 肥胖分层)
 
