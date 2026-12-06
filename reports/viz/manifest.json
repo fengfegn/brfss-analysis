@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-06T10:22:40+08:00",
+  "source": "BRFSS 2025, fact_obesity",
+  "n_total": 355120,
+  "n_analysis": 322558,
+  "weight": "_LLCPWT",
+  "ci_method": "分层 PSU 集群自助法，500 次重抽，95% 区间",
+  "rate_unit": "比例（0-1），展示时乘 100",
+  "suppression": "n < 50 的格子 rate 置空并标记 suppressed=1",
+  "files": {
+    "state_rate.csv": {
+      "rows": 50,
+      "chart": "州级排序/地图"
+    },
+    "income_gradient.csv": {
+      "rows": 7,
+      "chart": "收入梯度"
+    },
+    "edu_gradient.csv": {
+      "rows": 4,
+      "chart": "教育梯度"
+    },
+    "urban_rural.csv": {
+      "rows": 2,
+      "chart": "城乡对比"
+    },
+    "concentration_curve.csv": {
+      "rows": 8,
+      "chart": "集中曲线"
+    },
+    "concentration_index.csv": {
+      "rows": 1,
+      "chart": "集中指数标注"
+    },
+    "state_income_matrix.csv": {
+      "rows": 350,
+      "chart": "州×收入热力图"
+    },
+    "kpi.json": {
+      "rows": 1,
+      "chart": "大屏指标卡"
+    }
+  }
+}

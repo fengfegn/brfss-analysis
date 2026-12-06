@@ -1,0 +1,26 @@
+{
+  "overall_rate": 0.333283,
+  "overall_ci": [
+    0.330218,
+    0.336792
+  ],
+  "state_max": {
+    "abbr": "AL",
+    "name": "阿拉巴马",
+    "rate": 0.396819
+  },
+  "state_min": {
+    "abbr": "DC",
+    "name": "哥伦比亚特区",
+    "rate": 0.2412
+  },
+  "state_range_pp": 15.6,
+  "income_low": 0.368431,
+  "income_high": 0.240844,
+  "income_gap_pp": 12.8,
+  "urban": 0.328737,
+  "rural": 0.393072,
+  "urban_gap_pp": 6.4,
+  "concentration_index": -0.054985,
+  "n_analysis": 322558
+}
