@@ -2,7 +2,7 @@
 
 基于 BRFSS 2025 全量数据的加权估计。研究问题不是“什么导致肥胖”，而是**肥胖在哪些地方、哪些阶层、哪些人群中更集中，差距有多大，是否独立于年龄结构而存在**。
 
-课程方向：大数据分析（《大数据技术》课程设计）。
+课程方向：大数据分析（《大数据技术》课程设计）。本方向为**方向 A：空间格局与群体差异**，方向 B（多病共存网络）由组内另一位同学负责。
 
 ---
 
@@ -32,6 +32,7 @@
 brfss-analysis/
 ├── data/
 │   ├── raw/                     # 原始数据（不提交，体积超限）
+│   │   └── README.md            # 数据来源与下载链接
 │   └── processed/vin_data.csv   # 清洗后的 22 变量分析表
 ├── src/brfss_analysis/
 │   ├── config.py                # 路径与 .env 读取
@@ -47,9 +48,13 @@ brfss-analysis/
 │   ├── schema.sql               # 建库、事实表、维表、结果表
 │   └── seed.sql                 # 州/收入/教育/种族/年龄维表种子数据
 ├── reports/
-│   ├── results/                 # 分析结果 CSV
-│   └── viz/                     # 交给可视化同学的交付包
+│   └── results/
+│       └── direction_a/         # 方向 A 的分析结果 CSV
+│           └── viz/             # 交给可视化同学的交付包
 ├── docs/
+│   ├── direction_a_proposal.md  # 方向 A 研究方案
+│   ├── direction_b_proposal.md  # 方向 B 研究方案
+│   ├── viz_brief.md             # 可视化任务说明
 │   └── viz_contract.md          # 可视化数据字段契约
 ├── docker-compose.yml           # MySQL 8.0
 ├── requirements.txt
@@ -113,7 +118,7 @@ PYTHONPATH=src .venv/bin/python -m brfss_analysis.analysis.run_b
 
 ## 八、输出文件
 
-### 分析结果 `reports/results/`
+### 分析结果 `reports/results/direction_a/`
 
 | 文件 | 内容 |
 |---|---|
@@ -125,9 +130,9 @@ PYTHONPATH=src .venv/bin/python -m brfss_analysis.analysis.run_b
 | `logit.csv` | 加权 logistic 的 OR 与稳健 CI |
 | `silhouette.csv` / `cluster_profile.csv` | 聚类选 k 与类别画像 |
 
-### 可视化交付 `reports/viz/`
+### 可视化交付 `reports/results/direction_a/viz/`
 
-8 个数据文件 + `kpi.json` + `manifest.json`，字段说明见 [docs/viz_contract.md](docs/viz_contract.md)。可视化同学无需连接数据库。
+7 个 CSV + `kpi.json` + `manifest.json`（共 9 个文件），字段说明见 [docs/viz_contract.md](docs/viz_contract.md)。可视化同学无需连接数据库。
 
 ## 九、数据库设计
 
