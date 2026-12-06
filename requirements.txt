@@ -1,0 +1,32 @@
+# BRFSS 美国成人肥胖率空间格局与群体差异分析
+# Python >= 3.12；本项目在 3.14.4 上验证通过（依赖均有 cp314 wheel）
+#
+# 安装：
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#
+# 记录：2026-12-05 验证可用的版本为
+#   pandas 3.1.2 / numpy 2.5.5 / pyarrow 26.0.1
+#   scikit-learn 1.9.1 / PyMySQL 1.2.4
+# 如需完全一致的现场环境，安装后执行 `.venv/bin/pip freeze > requirements.lock.txt`
+
+# --- 数据处理与分析 ---
+pandas>=3.1
+numpy>=2.3
+
+# --- 列式存储：CSV -> Parquet ---
+pyarrow>=21.0
+
+# --- 聚类与模型评估（K-Means、轮廓系数） ---
+scikit-learn>=1.6
+
+# --- MySQL 连接（建表、导入、查询） ---
+PyMySQL>=1.1
+
+# --- 可选：加权 GLM 与静态图 ---
+# 当前分析用手写加权估计量，不装也能跑完；需要时取消注释
+# statsmodels>=0.15
+# matplotlib>=3.11
+
+# --- 可选：Jupyter 交互探索 ---
+# jupyterlab>=4.4
