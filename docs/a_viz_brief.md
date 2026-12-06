@@ -1,6 +1,7 @@
 # 可视化任务说明（给可视化同学）
 
 本文档说明本项目需要做哪些图、每张图要表达什么结论，以及你会拿到哪些数据文件。
+
 字段级定义见 [a_viz_contract.md](a_viz_contract.md)，两篇配合看。
 
 ---
@@ -28,7 +29,9 @@
 | `state_income_matrix.csv` | 第 6 张图：热力图 | 350 |
 | `kpi.json` | 大屏指标卡 | 1 |
 | `manifest.json` | 口径与生成信息 | 1 |
+
 | `docs/a_viz_contract.md` | 字段说明 | — |
+
 
 **不需要连数据库，不需要原始数据，也不要在图里自己算加权率**——所有比率已按调查权重 `_LLCPWT` 算好。
 
@@ -140,4 +143,6 @@ reports/figures/
 3. **大屏做不做**：属于加分项，不影响 6 张基础图。
 4. **数据有更新怎么办**：分析结果重跑后 `reports/results/direction_a/viz/` 会整体覆盖，文件名不变，你只需重新读一遍。
 
+
 有字段含义不清楚的，先查 [a_viz_contract.md](a_viz_contract.md)；仍有疑问再找分析同学确认，不要自行改口径。
+
