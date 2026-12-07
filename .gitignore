@@ -25,10 +25,6 @@ node_modules/
 .vite/
 npm-debug.log*
 
-# Reproducible processed data; keep the empty directory
-/data/processed/*
-!/data/processed/.gitkeep
-
 # Operating system files
 .DS_Store
 Thumbs.db
