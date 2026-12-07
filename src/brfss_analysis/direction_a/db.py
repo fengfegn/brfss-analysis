@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import pymysql
 
-from brfss_analysis.analysis.config import db_params
+from brfss_analysis.direction_a.config import db_params
 
 FACT_COLUMNS = [
     "state_code", "urban_rural", "income_level", "edu_level", "age_group",

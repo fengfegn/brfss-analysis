@@ -2,7 +2,7 @@
 
 本目录（`reports/results/direction_a/viz/`）是分析阶段交给可视化同学的**全部数据**，不需要连数据库、不需要看原始数据。
 
-生成命令：`.venv/bin/python scripts/export_viz.py`
+生成命令：`PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.export_viz`
 
 ## 一、通用口径
 

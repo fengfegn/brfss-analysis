@@ -24,11 +24,13 @@
 | 文件 | 行数 | 列数 | 口径 |
 |---|---|---|---|
 | `data/processed/vin_data.csv`（方向 A） | 355,120 | 22 | 剔除 1,038 行后整表保留 |
-| `data/processed/brfss2025_33变量_全样本.csv`（方向 B） | 356,158 | 33 | 字段级置空、零整行删除 |
+| `data/processed/brfss2025_33变量_全样本.csv`（方向 B，需运行脚本生成） | 356,158 | 33 | 字段级置空、零整行删除 |
 
 两份产物的肥胖率点估计接近（方向 A 为 33.33%，方向 B 为 33.5%），差异来自样本定义
 不同而非计算错误。方向 A 只保留 BMI 与权重完整的记录，方向 B 在每个估计内按变量
-成对删除。两个方向的所有总体估计均使用抽样权重 `_LLCPWT`。
+成对删除。两个方向的所有总体估计均使用抽样权重 `_LLCPWT`。方向 B 的清洗产物由
+`src/preprocessing/build_direction_b_dataset.py` 生成，当前工作副本未包含该文件，
+首次运行前需先执行该脚本。
 
 原始数据只覆盖 47 州 + 哥伦比亚特区 + 关岛 + 波多黎各，缺加利福尼亚、密西西比、
 内华达，州级图表需要注明。
@@ -38,33 +40,33 @@
 ```text
 brfss-analysis/
 ├── data/
-│   ├── raw/                        # 原始数据获取说明
-│   └── processed/                  # 两方向各自的清洗产物 + 口径 README
+│   ├── raw/README.md                # 原始数据获取说明
+│   └── processed/                   # 两方向清洗产物（进 .gitignore）
 ├── src/
 │   ├── preprocessing/
 │   │   └── build_direction_b_dataset.py   # 方向 B 清洗脚本（可重跑）
-│   ├── brfss_analysis/
-│   │   ├── config.py               # 方向 A 路径与数据库配置
-│   │   ├── direction_a/            # 方向 A 分析代码
-│   │   │   ├── db.py               # MySQL 访问层
-│   │   │   ├── survey.py           # 加权估计与 PSU 集群自助法
-│   │   │   ├── models.py           # 加权 logistic、K-Means
-│   │   │   ├── run_b.py            # 一键运行方向 A 全部分析
-│   │   │   └── scripts/
-│   │   │       ├── load_mysql.py   # CSV 导入 MySQL
-│   │   │       └── export_viz.py   # 生成可视化交付包
-│   │   └── direction_b/            # 方向 B 分析代码（七个模块）
-│   └── sql/                        # MySQL 建库脚本
-├── notebooks/direction_b/          # 方向 B 七个可执行 notebook
+│   ├── sql/                         # MySQL 建库、维表种子
+│   └── brfss_analysis/
+│       ├── direction_a/             # 方向 A 分析代码
+│       │   ├── config.py            # 路径与数据库配置
+│       │   ├── db.py                # MySQL 访问层
+│       │   ├── survey.py            # 加权估计与 PSU 集群自助法
+│       │   ├── models.py            # 加权 logistic、K-Means
+│       │   ├── run_a.py             # 一键运行方向 A 全部分析
+│       │   └── scripts/
+│       │       ├── load_mysql.py    # CSV 导入 MySQL
+│       │       └── export_viz.py    # 生成可视化交付包
+│       └── direction_b/             # 方向 B 分析代码（七个模块）
+├── notebooks/direction_b/           # 方向 B 七个可执行 notebook
 ├── reports/
-│   ├── results/direction_a/        # 方向 A 结果 CSV 与 viz 交付包
-│   ├── results/direction_b/        # 方向 B 结果表 T1–T7 + 模块口径 README
-│   └── figures/                    # 方向 A 交互图交付位置（由可视化同学填充）
-        └──b_figures/               # 方向 B 定稿图 F1–F6（png + svg）
-├── docs/                           # 两方向研究方案与可视化说明
-├── docker-compose.yml              # MySQL 8.0
-├── pyproject.toml / uv.lock        # 方向 B 依赖（uv 管理）
-└── requirements.txt                # 方向 A 依赖（pip 管理）
+│   ├── results/direction_a/         # 方向 A 结果 CSV 与 viz 交付包
+│   ├── results/direction_b/         # 方向 B 结果表 T1–T7 + 模块说明
+│   └── figures/
+│       └── b_figures/               # 方向 B 定稿图 F1–F6（png + svg）
+├── docs/                            # 研究方案与可视化说明
+├── docker-compose.yml               # MySQL 8.0
+├── pyproject.toml / uv.lock         # 方向 B 依赖（uv 管理）
+└── requirements.txt                 # 方向 A 依赖（pip 管理）
 ```
 
 ## 三、方向 A：空间格局与群体差异
@@ -94,7 +96,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 docker compose up -d --wait                                   # 首次自动建库灌维表
 PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.load_mysql
-PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.run_b
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.run_a
 PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.export_viz
 ```
 
@@ -175,10 +177,10 @@ uv run python -m brfss_analysis.direction_b.robustness
 | `docs/direction_b_proposal.md` | 方向 B 研究方案 |
 | `docs/a_viz_brief.md` / `docs/a_viz_contract.md` | 方向 A 可视化任务说明与字段契约 |
 | `docs/b_viz_brief.md` / `docs/b_viz_contract.md` | 方向 B 可视化说明与字段契约 |
-| `data/processed/README_direction_b.md` | 方向 B 清洗产物口径与校验记录 |
+| `src/preprocessing/build_direction_b_dataset.py` | 方向 B 清洗脚本与口径 |
 
 方向 A 的交互图由可视化同学交付到 `reports/figures/`，数据源是
-`reports/results/direction_a/viz/`。方向 B 的六张定稿图在 `reports/b_figures/`，
+`reports/results/direction_a/viz/`。方向 B 的六张定稿图在 `reports/figures/b_figures/`，
 每张图的数据源文件与规格见 `docs/b_viz_brief.md`。
 
 ## 七、环境与依赖

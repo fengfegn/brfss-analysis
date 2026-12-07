@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA_DIR = ROOT / "data"
 PROCESSED_CSV = DATA_DIR / "processed" / "vin_data.csv"
 RESULTS_DIR = ROOT / "reports" / "results" / "direction_a"

@@ -3,7 +3,7 @@
 - 撰写人：A
 - 日期：2026-12-06
 - 数据集：`vin_data.csv`（2025 年 BRFSS 清洗后 22 变量，N = 355,120）
-- 分析代码位置：`src/brfss_analysis/analysis/a/`
+- 分析代码位置：`src/brfss_analysis/direction_a/`
 - 结果输出位置：`reports/results/direction_a/`
 
 ---
@@ -167,7 +167,7 @@ CI = (2/μ) · [ Σ_b R_b·S_b / W − 0.5μ ]
 | `reports/results/direction_a/viz/*.csv` | 7 个 CSV + `kpi.json` + `manifest.json` |
 | `docs/a_viz_contract.md` | 可视化字段契约 |
 | `docs/a_viz_brief.md` | 可视化任务说明 |
-| `src/brfss_analysis/analysis/a/` | 可复现代码（`run_a.py` 为入口） |
+| `src/brfss_analysis/direction_a/` | 可复现代码（`run_a.py` 为入口） |
 
 ## 7. 交付物与接口
 

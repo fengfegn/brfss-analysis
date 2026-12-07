@@ -2,10 +2,10 @@
 """把清洗后的 vin_data.csv 导入 MySQL 事实表 fact_obesity。
 
 用法：
-    .venv/bin/python scripts/load_mysql.py
+    .venv/bin/python src/brfss_analysis/direction_a/scripts/load_mysql.py
 
 前置：
-    docker compose up -d mysql     # 首次启动会自动执行 sql/schema.sql 与 sql/seed.sql
+    docker compose up -d mysql     # 首次启动会自动执行 src/sql/schema.sql 与 src/sql/seed.sql
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import time
 
 import pymysql
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 CSV_PATH = ROOT / "data" / "processed" / "vin_data.csv"
 ENV_PATH = ROOT / ".env"
 

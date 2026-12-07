@@ -1,7 +1,7 @@
 """把分析结果导出为可视化交付包（reports/results/direction_a/viz/）。
 
 运行：
-    .venv/bin/python scripts/export_viz.py
+    .venv/bin/python src/brfss_analysis/direction_a/scripts/export_viz.py
 
 只依赖 reports/results/direction_a/*.csv，不连数据库，方便交给负责可视化的同学。
 """
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 RESULTS = ROOT / "reports" / "results" / "direction_a"
 VIZ = RESULTS / "viz"
 VIZ.mkdir(parents=True, exist_ok=True)
