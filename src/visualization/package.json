@@ -1,0 +1,8 @@
+{
+  "name": "brfss-figure-export",
+  "private": true,
+  "description": "使用本机 Edge 离线导出课程报告插图",
+  "dependencies": {
+    "playwright-core": "file:vendor/playwright-core-1.62.1.tgz"
+  }
+}
