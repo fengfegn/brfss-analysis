@@ -16,7 +16,7 @@ import pandas as pd
 import pymysql
 
 # 数据库连接参数从项目配置读取，不把 host/user/password 硬编码在本文件。
-from brfss_analysis.direction_a.config import db_params
+from brfss_analysis.direction_a.config import PARQUET_PATH, db_params
 
 # 事实表 fact_obesity 需要读取的列清单。
 # 用常量集中管理、显式列出列名，而不是 SELECT *：
@@ -29,12 +29,7 @@ from brfss_analysis.direction_a.config import db_params
 #   - 权重与结果：weight, bmi, bmi_cat, obese
 #   - 行为/健康协变量：no_exercise, current_smoker, binge_drink, fruit_low,
 #     veg_low, sleep_hours, gen_health, diabetes, mihd
-FACT_COLUMNS = [
-    "state_code", "urban_rural", "income_level", "edu_level", "age_group",
-    "age_group6", "sex", "race_code", "weight", "stratum", "psu", "bmi",
-    "bmi_cat", "obese", "no_exercise", "current_smoker", "binge_drink",
-    "fruit_low", "veg_low", "sleep_hours", "gen_health", "diabetes", "mihd",
-]
+from brfss_analysis.direction_a.fields import FACT_COLUMNS
 
 
 def connect():

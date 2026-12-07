@@ -6,7 +6,7 @@
 - Louvain 社区(resolution=1, seed=42),模块度 Q,加权网络密度与中心势
 - PSU 分层自助 B=200:按层有放回重抽 PSU(单 PSU 层自我复制),
   重估 55 对 rho → 重跑 Louvain;稳定性 = 节点共聚类频率矩阵 + 与主划分的 NMI
-输出( reports/results/direction_b/ ):
+输出( reports/direction_b/ ):
   T2_centrality.csv / T2b_communities.csv / T2c_coclustering.csv / 03_network_summary.txt
 图( reports/b_figures/ ):
   F1_comorbidity_network.png + .svg

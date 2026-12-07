@@ -10,7 +10,7 @@
       肥胖、人口学、行为(运动/吸烟/睡眠)
 模型:二项 GLM,freq_weights=_LLCPWT + PSU cluster-robust SE(模块 4 已验证);
       辅助:不健康天数 负二项 GLM(alpha=1)。
-输出: reports/results/direction_b/ T6_burden.csv + 06 汇总 txt
+输出: reports/direction_b/ T6_burden.csv + 06 汇总 txt
 图: reports/b_figures/ F5_burden_forest.{png,svg}
 """
 

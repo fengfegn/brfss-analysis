@@ -30,3 +30,6 @@ PyMySQL>=1.1
 
 # --- 可选：Jupyter 交互探索 ---
 # jupyterlab>=4.4
+
+# --- 可选：Spark 并行自助法（需要 JDK 17） ---
+# pyspark>=4.3

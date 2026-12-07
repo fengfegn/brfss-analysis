@@ -9,7 +9,7 @@
     (加权近似);多重比较 Bonferroni alpha = 0.05/55;
   * lift = P(j∩k) / (P(j)·P(k)),均为加权比例;
   * 加权 phi(Pearson,模块 7 敏感性用)。
-输出: reports/results/direction_b/
+输出: reports/direction_b/
   - A_tetrachoric.csv / A_lift.csv / A_phi.csv(11x11,中文标签)
   - pairwise_associations.csv(55 行明细)
   - 02_association_summary.txt

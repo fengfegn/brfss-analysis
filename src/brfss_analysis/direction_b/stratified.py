@@ -12,7 +12,7 @@
 实现:所有"行子集上的成对 rho"用线性代数一次成型
   (MB=节点缺失掩码, YM=NaN→0;QB=Σw·双present, U=Σw·y_a·b present,
    T=Σw·y_a·y_b),避免 pandas 逐对循环。
-输出: reports/results/direction_b/ T3a–T3e + 05 汇总 txt
+输出: reports/direction_b/ T3a–T3e + 05 汇总 txt
 图: reports/b_figures/ F3_stratified_metrics.{png,svg} F4_age_density.{png,svg}
 """
 

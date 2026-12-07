@@ -4,7 +4,7 @@
 - 日期：2026-12-06
 - 数据集：`vin_data.csv`（2025 年 BRFSS 清洗后 22 变量，N = 355,120）
 - 分析代码位置：`src/brfss_analysis/direction_a/`
-- 结果输出位置：`reports/results/direction_a/`
+- 结果输出位置：`reports/direction_a/`
 
 ---
 
@@ -163,8 +163,8 @@ CI = (2/μ) · [ Σ_b R_b·S_b / W − 0.5μ ]
 
 | 位置 | 内容 |
 | --- | --- |
-| `reports/results/direction_a/*.csv` | 9 个分析结果文件 |
-| `reports/results/direction_a/viz/*.csv` | 7 个 CSV + `kpi.json` + `manifest.json` |
+| `reports/direction_a/*.csv` | 9 个分析结果文件 |
+| `reports/direction_a/viz/*.csv` | 7 个 CSV + `kpi.json` + `manifest.json` |
 | `docs/a_viz_contract.md` | 可视化字段契约 |
 | `docs/a_viz_brief.md` | 可视化任务说明 |
 | `src/brfss_analysis/direction_a/` | 可复现代码（`run_a.py` 为入口） |
@@ -173,7 +173,7 @@ CI = (2/μ) · [ Σ_b R_b·S_b / W − 0.5μ ]
 
 | 对象 | 内容 |
 | --- | --- |
-| 可视化负责人 | `reports/results/direction_a/viz/` 下 9 个文件 + 两份说明文档；6 张图 + 大屏 |
+| 可视化负责人 | `reports/direction_a/viz/` 下 9 个文件 + 两份说明文档；6 张图 + 大屏 |
 | 报告 | 第 3 章（清洗与变量）、第 4 章（存储设计）、第 5 章（分析与结果）、第 6 章（可视化说明） |
 | 数据库 | `fact_obesity` + 5 张维表 + `result_state_rate` / `result_gradient` |
 

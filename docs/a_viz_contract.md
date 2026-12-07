@@ -1,6 +1,6 @@
 # 可视化数据交付说明
 
-本目录（`reports/results/direction_a/viz/`）是分析阶段交给可视化同学的**全部数据**，不需要连数据库、不需要看原始数据。
+本目录（`reports/direction_a/viz/`）是分析阶段交给可视化同学的**全部数据**，不需要连数据库、不需要看原始数据。
 
 生成命令：`PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.export_viz`
 
@@ -136,4 +136,4 @@
 
 - 集中曲线只有 8 个点（7 个收入档 + 原点），因为原始收入变量本身就是 7 档；直接折线连接即可，不要做样条插值，否则会伪造出数据里没有的平滑度。
 - 聚类结果（k=9）未放进本交付包；如果大屏需要“行为类型”维度，找分析同学补 `cluster_profile.csv`。
-- 加权 logistic 的 OR 表在 `reports/results/direction_a/logit.csv`，标准误按 PSU 聚类稳健估计；如需放进报告，注明“横截面关联，不作因果解释”。
+- 加权 logistic 的 OR 表在 `reports/direction_a/logit.csv`，标准误按 PSU 聚类稳健估计；如需放进报告，注明“横截面关联，不作因果解释”。

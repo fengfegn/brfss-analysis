@@ -1,9 +1,9 @@
-"""把分析结果导出为可视化交付包（reports/results/direction_a/viz/）。
+"""把分析结果导出为可视化交付包（reports/direction_a/viz/）。
 
 运行：
     .venv/bin/python src/brfss_analysis/direction_a/scripts/export_viz.py
 
-只依赖 reports/results/direction_a/*.csv，不连数据库，方便交给负责可视化的同学。
+只依赖 reports/direction_a/*.csv，不连数据库，方便交给负责可视化的同学。
 
 这个脚本是「分析」和「可视化」之间的交接层：
 - 输入：分析流程产出的中间 CSV（state_rate.csv、gradients.csv 等）；
@@ -26,7 +26,7 @@ import pandas as pd
 #   [0] scripts  [1] direction_a  [2] brfss_analysis  [3] src  [4] 仓库根
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 # 分析结果目录，也是本脚本的输入目录
-RESULTS = ROOT / "reports" / "results" / "direction_a"
+RESULTS = ROOT / "reports" / "direction_a"
 # 可视化交付目录，本脚本的输出目录
 VIZ = RESULTS / "viz"
 # 幂等创建输出目录，已存在不报错

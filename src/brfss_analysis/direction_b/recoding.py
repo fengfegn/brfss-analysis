@@ -1,7 +1,7 @@
 """方向 B 模块 1:数据验收 + 加权患病率表 T1。
 
 输入: data/processed/brfss2025_33变量_全样本.csv(清洗规则见 data/processed/README_direction_b.md)
-输出: reports/results/direction_b/
+输出: reports/direction_b/
   - T1_weighted_prevalence.csv   各节点加权患病率(总体 + 肥胖组/非肥胖组)+ logit 95% CI
   - T1b_prevalence_ratio.csv     肥胖 vs 非肥胖患病率比(modified Poisson + PSU 聚类稳健 SE)
   - 01_recoding_report.txt       验收清单与关键数字

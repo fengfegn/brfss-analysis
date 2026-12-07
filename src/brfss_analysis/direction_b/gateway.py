@@ -10,7 +10,7 @@
 (忽略分层只会使 SE 偏保守,可接受;分层 Taylor 对 GLM 无现成实现)。
 行为变量(运动/吸烟/睡眠)作为 OR₁ 的行为调整敏感性列出现一次
 (肥胖→行为→病的中介路径,主分析给总效应,敏感性给直接效应)。
-输出: reports/results/direction_b/ T4_gateway.csv + 04 汇总 txt
+输出: reports/direction_b/ T4_gateway.csv + 04 汇总 txt
 图: reports/b_figures/ F2_gateway_forest.{png,svg}
 """
 

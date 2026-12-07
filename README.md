@@ -34,7 +34,7 @@
 | HTML、方向 A 报告 PNG、方向 B 原图 | `reports/figures/`、`reports/figures/png/`、`reports/figures/b_figures/` |
 | 第 6 章图题、数据文件与结论 | [图表说明](docs/第6章图表说明.md) |
 
-方向 A 页面从 `reports/results/direction_a/viz/` 读数。教育最高档原值为 0.277456，按一位小数显示 27.7%，修正了任务说明示例中的舍入差异。方向 B 页面配套使用同一批次的定稿图和解读，更新分析时应同步更换图件并核对图注。首页社区场景图为 NanoBanana 生成的示意配图。
+方向 A 页面从 `reports/direction_a/viz/` 读数。教育最高档原值为 0.277456，按一位小数显示 27.7%，修正了任务说明示例中的舍入差异。方向 B 页面配套使用同一批次的定稿图和解读，更新分析时应同步更换图件并核对图注。首页社区场景图为 NanoBanana 生成的示意配图。
 
 ## 一、数据集
 
@@ -66,28 +66,30 @@
 brfss-analysis/
 ├── data/
 │   ├── raw/README.md                # 原始数据获取说明
-│   └── processed/                   # 两方向清洗产物（进 .gitignore）
+│   └── processed/                   # 清洗产物与 Parquet（不进仓库）
 ├── src/
-│   ├── preprocessing/
-│   │   └── build_direction_b_dataset.py   # 方向 B 清洗脚本（可重跑）
+│   ├── preprocessing/               # 方向 B 清洗脚本
 │   ├── sql/                         # MySQL 建库、维表种子
+│   ├── visualization/               # 可视化大屏（ECharts，A/B 页面）
 │   └── brfss_analysis/
 │       ├── direction_a/             # 方向 A 分析代码
 │       │   ├── config.py            # 路径与数据库配置
+│       │   ├── fields.py            # CSV/Parquet/数据库字段映射
 │       │   ├── db.py                # MySQL 访问层
 │       │   ├── survey.py            # 加权估计与 PSU 集群自助法
 │       │   ├── models.py            # 加权 logistic、K-Means
 │       │   ├── run_a.py             # 一键运行方向 A 全部分析
+│       │   ├── spark_bootstrap.py   # Spark 并行自助法（可选）
 │       │   └── scripts/
 │       │       ├── load_mysql.py    # CSV 导入 MySQL
+│       │       ├── build_parquet.py # CSV -> Parquet
 │       │       └── export_viz.py    # 生成可视化交付包
 │       └── direction_b/             # 方向 B 分析代码（七个模块）
 ├── notebooks/direction_b/           # 方向 B 七个可执行 notebook
 ├── reports/
-│   ├── results/direction_a/         # 方向 A 结果 CSV 与 viz 交付包
-│   ├── results/direction_b/         # 方向 B 结果表 T1–T7 + 模块说明
-│   └── figures/
-│       └── b_figures/               # 方向 B 定稿图 F1–F6（png + svg）
+│   ├── direction_a/                 # 方向 A 结果 CSV 与 viz/ 交付包
+│   ├── direction_b/                 # 方向 B 结果表 T1–T7 + 模块说明
+│   └── figures/b_figures/           # 方向 B 定稿图 F1–F6
 ├── docs/                            # 研究方案与可视化说明
 ├── docker-compose.yml               # MySQL 8.0
 ├── pyproject.toml / uv.lock         # 方向 B 依赖（uv 管理）
@@ -121,12 +123,40 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 docker compose up -d --wait                                   # 首次自动建库灌维表
 PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.load_mysql
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.build_parquet  # CSV -> Parquet
 PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.run_a
 PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.export_viz
 ```
 
 数据库密码写在 `.env`（已被 gitignore 忽略）。`vin_data.csv` 不在仓库内，按
 `data/raw/README.md` 下载原始数据后需先得到该清洗产物。
+
+### 性能优化：Parquet 与 Spark
+
+分析入口已改为 Parquet（`data/processed/vin_data.parquet`），没有该文件时自动回退到 MySQL 事实表。
+
+| 项 | CSV | Parquet | 提升 |
+| --- | --- | --- | --- |
+| 体积 | 40.2 MB | 5.6 MB | 7.2× |
+| 读取耗时 | 0.22 s | 0.05 s | 4.4× |
+
+自助法置信区间可以用 Spark 并行计算（需要 JDK 17，仓库不提交 JDK）：
+
+```bash
+# 首次使用：安装 pyspark（约 456 MB）并准备 JDK 17
+.venv/bin/pip install pyspark
+# JDK 可从 https://adoptium.net/ 下载，解压后设 JAVA_HOME
+export JAVA_HOME=$PWD/.jdk/jdk-17.0.21.1+2
+
+PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.spark_bootstrap --reps 10000
+```
+
+| 重抽次数 | 串行（仅重抽样） | Spark 计算 | Spark 含启动 | 加速比 |
+| --- | --- | --- | --- | --- |
+| 2,000 | 10.6 s | 5.6 s | 12.1 s | 启动成本抵消收益 |
+| 10,000 | 52.5 s | 23.9 s | 30.7 s | 1.7× |
+
+说明：Spark 的收益随重抽次数增加而显现；500 次的常规分析用串行即可，10,000 次用于论文级稳定 CI 时才有明显优势。点估计与串行完全一致，CI 差异 < 0.004（蒙特卡洛误差）。
 
 ## 四、方向 B：多病共存网络结构
 
@@ -205,7 +235,7 @@ uv run python -m brfss_analysis.direction_b.robustness
 | `src/preprocessing/build_direction_b_dataset.py` | 方向 B 清洗脚本与口径 |
 
 方向 A 的交互图由可视化同学交付到 `reports/figures/`，数据源是
-`reports/results/direction_a/viz/`。方向 B 的六张定稿图在 `reports/figures/b_figures/`，
+`reports/direction_a/viz/`。方向 B 的六张定稿图在 `reports/figures/b_figures/`，
 每张图的数据源文件与规格见 `docs/b_viz_brief.md`。
 
 ## 七、环境与依赖

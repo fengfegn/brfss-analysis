@@ -15,7 +15,7 @@ B. 敏感性
    3) 边定义换 lift → Louvain 社区,与主社区 NMI
    4) _IMPRACE(分州插补种族)替换 _RACEGR3 → 模块4 阶段1 OR1 重估
 
-输出: reports/results/direction_b/ T7a / T7b / T7c + 07 汇总 txt
+输出: reports/direction_b/ T7a / T7b / T7c + 07 汇总 txt
 图: reports/b_figures/ F6_edge_stability.{png,svg}
 """
 

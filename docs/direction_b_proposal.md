@@ -4,7 +4,7 @@
 - 日期：2026-12-05
 - 数据集：`LLCP2025.csv`(2025 年 BRFSS 行为风险因素监测， landline + cellphone 合并权重版)
 - 分析代码位置：`notebooks/direction_b/`、`src/brfss_analysis/direction_b/`
-- 结果输出位置：`reports/results/direction_b/`
+- 结果输出位置：`reports/direction_b/`
 
 ---
 
@@ -184,7 +184,7 @@
 | --- | --- |
 | 预处理负责人 | 提供按 §4.8 规则清洗后的分析宽表或重编码函数；本方向所需字段清单已含在 §4 |
 | 可视化负责人 | F1 共病网络图、F2 门户森林图、F3 肥胖/非肥胖子网络对比、F4 年龄分层密度图、F5 负担边际预测图；每张图附口径说明(权重、样本、编码) |
-| `reports/results/direction_b/` | 表 T1–T5 的 CSV + 每模块 README 说明(口径、N、权重、结论一句) |
+| `reports/direction_b/` | 表 T1–T5 的 CSV + 每模块 README 说明(口径、N、权重、结论一句) |
 | 报告 | 方法(§4–§5)、结果(假设检验表 H1–H5)、讨论(政策含义：枢纽疾病优先干预、门户疾病早筛窗口)、局限 |
 
 **建议时间线(单人，约 2 周)**:W1 = 模块 1–3;W2 = 模块 4–7 + 报告初稿;W3 前半 = 与可视化对齐出图、修订。
