@@ -1,0 +1,580 @@
+/* 统一维护正文、弱化文字、边线和背景色，各图共用同一套配色。 */
+:root {
+    color-scheme: light;
+    --ink: #183a38;
+    --muted: #546e6a;
+    --line: #d5e0db;
+    --paper: #f3f6f2;
+    --teal: #096960
+}
+
+/* 将边框和内边距计入盒宽，防止网格尺寸超过屏幕。 */
+* {
+    box-sizing: border-box
+}
+
+/* 清除浏览器默认页边距，指定中文字体与阅读背景。 */
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter","Microsoft YaHei","PingFang SC",sans-serif
+}
+
+/* 用统一主题色标示可跳转的页面和文件。 */
+a {
+    color: var(--teal);
+    text-decoration: none
+}
+
+/* 指针经过链接时显示下划线，便于辨认操作入口。 */
+a:hover {
+    text-decoration: underline
+}
+
+/* 页头用两端对齐分别放置项目名称和方向导航。 */
+header {
+    height: 59px;
+    padding: 0 max(3vw,20px);
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+/* 横排项目图标、名称和调查年份。 */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 750
+}
+
+/* 设置页头图标的尺寸与对比度。 */
+.brand i {
+    background: var(--ink);
+    color: white;
+    border-radius: 7px;
+    font-style: normal;
+    font-size: 20px;
+    padding: 0 7px 3px
+}
+
+/* 用分隔线区分项目中文名和英文调查标识。 */
+.brand span {
+    color: var(--muted);
+    font: 12px Consolas,monospace;
+    letter-spacing: .06em;
+    border-left: 1px solid var(--line);
+    padding-left: 14px
+}
+
+/* 让方向入口占满页头高度，扩大点击区域。 */
+nav {
+    align-self: stretch;
+    display: flex;
+    gap: 25px
+}
+
+/* 导航项预留底边，切换当前方向时保持高度稳定。 */
+nav a {
+    display: grid;
+    align-items: center;
+    color: var(--muted);
+    font-size: 14px;
+    border-bottom: 3px solid transparent
+}
+
+/* 用底部色线与字重标出当前方向。 */
+nav a.active {
+    color: var(--teal);
+    border-color: var(--teal);
+    font-weight: 700
+}
+
+/* 限制页面最大宽度，左右留白随屏幕宽度调整。 */
+main {
+    max-width: 1850px;
+    margin: auto;
+    padding: 18px max(2.5vw,20px) 12px
+}
+
+/* 以社区照片为横幅背景，左部叠深色渐变以保证白字清晰。 */
+.hero {
+    border-radius: 12px;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(90deg,#123a38 0%,rgba(18,58,56,.94) 25%,rgba(18,58,56,.4) 61%,rgba(21,43,40,.15)),url(assets/community-banner.jpg) 50% 48%/cover;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    padding: 14px 30px
+}
+
+/* 横幅标题字号在最小与最大值之间随屏幕变化。 */
+.hero h1 {
+    font-size: clamp(26px,2.3vw,39px);
+    margin: 3px 0;
+    letter-spacing: .03em
+}
+
+/* 控制标题上下说明的行距与字号。 */
+.hero p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7
+}
+
+/* 四个指标等宽排布，便于比较数据概况。 */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin: 12px 0
+}
+
+/* 总览卡、图卡与共病卡共用底色、描边与圆角。 */
+.metrics section,.card,.network-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px
+}
+
+/* 单张指标卡分两列排布名称、说明和主数值。 */
+.metrics section {
+    padding: 9px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 10px
+}
+
+/* 用浅绿色突出总体肥胖率这一首要指标。 */
+.metrics section:first-child {
+    background: #e1eee7;
+    border-color: #b4cfc0
+}
+
+/* 用字重区分指标名和辅助说明。 */
+.metrics span {
+    font-size: 14px;
+    font-weight: 650
+}
+
+/* 大字号数值跨两行，与左侧两级文字对齐。 */
+.metrics strong {
+    font: 600 clamp(26px,2vw,37px)/1.15 'Inter','Segoe UI',sans-serif;
+    letter-spacing: -.045em;
+    grid-row: span 2
+}
+
+/* 为方法口径、来源与副标题统一设置次级文字样式。 */
+.metrics small,.subtitle,footer,small {
+    color: var(--muted);
+    font-size: 12px
+}
+
+/* 将指标解释固定在名称下方。 */
+.metrics small {
+    grid-column: 1
+}
+
+/* 工具栏、卡片标题和色标使用弹性布局，使元素对齐。 */
+.toolbar,.controls,.cardhead,.heat-legend {
+    display: flex;
+    align-items: center
+}
+
+/* 在同一行两端放置章节标题与地区控件。 */
+.toolbar {
+    justify-content: space-between;
+    margin: 10px 0;
+    gap: 8px
+}
+
+/* 统一图题字号，长标题可随容器宽度适配。 */
+h2 {
+    margin: 0;
+    font-size: clamp(16px,1.2vw,21px);
+    letter-spacing: .01em
+}
+
+/* 搜索与翻页控件允许在窄屏换行。 */
+.controls {
+    gap: 6px;
+    flex-wrap: wrap
+}
+
+/* 地区搜索标签使用较小字号以保留输入空间。 */
+.controls label {
+    font-size: 13px;
+    color: var(--muted)
+}
+
+/* 为输入框和按钮提供可辨识的边界。 */
+input,button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    border: 1px solid #bdccc6;
+    border-radius: 5px;
+    background: white;
+    padding: 5px 9px
+}
+
+/* 用指针形态提示按钮可点击。 */
+button {
+    cursor: pointer
+}
+
+/* 鼠标经过时改变背景，给出操作反馈。 */
+button:hover {
+    background: #e2efe8
+}
+
+/* 用低饱和样式标出不可用的翻页方向。 */
+button:disabled {
+    opacity: .4;
+    cursor: default
+}
+
+/* 设置地区搜索框的常规宽度。 */
+input {
+    width: 170px
+}
+
+/* 当前排名范围和搜索反馈采用一致的小字号。 */
+output,#feedback {
+    font-size: 12px;
+    color: var(--muted)
+}
+
+/* 尚无反馈时移除空占位，保持工具栏紧凑。 */
+#feedback:empty {
+    display: none
+}
+
+/* 桌面总览与共病页采用三列网格，最小宽度为零以允许收缩。 */
+.grid,.netgrid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px
+}
+
+/* 卡片纵向排列标题、图和图注，允许容器在网格中缩小。 */
+.card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px 16px 12px
+}
+
+/* 标题居左，展开或下载入口居右。 */
+.cardhead {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px
+}
+
+/* 副标题紧跟图题，说明单位、区间或颜色含义。 */
+.subtitle {
+    margin: 4px 0 5px;
+    line-height: 1.4
+}
+
+/* 统一详情、返回和原图链接的字号与字重。 */
+.detail-link,.back,.network-card a {
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap
+}
+
+/* 给单图入口预留独立的点击区域。 */
+.detail-link {
+    padding: 3px 0
+}
+
+/* 绘图区高度随视口调整，保留上下限保证可读性。 */
+.plot {
+    height: clamp(130px,17.5vh,205px);
+    min-width: 0;
+    width: 100%
+}
+
+/* 将图注推至卡片底部，以细线与绘图区区分。 */
+.caption {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.6
+}
+
+/* 热力图色标可换行，避免多档颜色在窄屏挤压。 */
+.heat-legend {
+    gap: 3px 8px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    margin: 0 0 4px;
+    line-height: 1.2
+}
+
+/* 每个色块与对应范围文字保持相邻。 */
+.heat-legend span {
+    display: flex;
+    align-items: center;
+    gap: 3px
+}
+
+/* 用小矩形表示一档肥胖率的颜色。 */
+.heat-legend i {
+    width: 10px;
+    height: 8px;
+    border-radius: 2px
+}
+
+/* 在总览底部集中展示调查方法和覆盖说明。 */
+footer {
+    padding: 9px 0 0;
+    font-size: 11px;
+    line-height: 1.5
+}
+
+/* 独立图页限制内容宽度，给大图保留舒适边距。 */
+.single {
+    max-width: 1280px
+}
+
+/* 返回总览入口与下方图表分隔。 */
+.back {
+    display: inline-block;
+    margin: 8px 0 18px
+}
+
+/* 为独立图页的地区控制栏预留间距。 */
+.single .controls {
+    margin: 0 0 14px
+}
+
+/* 详情页增加卡片边距以容纳完整标签。 */
+.single .card {
+    padding: 24px 30px
+}
+
+/* 独立图采用更高的绘图区，以显示较多地区。 */
+.single .plot {
+    height: clamp(380px,57vh,720px)
+}
+
+/* 独立图标题放大，适合单图演示。 */
+.single h2 {
+    font-size: 26px
+}
+
+/* 增加图注字号与间距，便于独立阅读。 */
+.single .caption {
+    font-size: 16px;
+    margin-top: 12px
+}
+
+/* 来源字段与正文留适量间距。 */
+.source {
+    margin-top: 8px;
+    line-height: 1.6
+}
+
+/* 独立图将热力图图例居中显示。 */
+.single .heat-legend {
+    font-size: 13px;
+    justify-content: center
+}
+
+/* 方向 B 图库与横幅之间留出间距。 */
+.netgrid {
+    margin-top: 16px
+}
+
+/* 共病图卡纵排图与结论，避免图像越过边界。 */
+.network-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column
+}
+
+/* 按原比例缩放 SVG，保证整张定稿图可见。 */
+.network-card img {
+    display: block;
+    width: 100%;
+    height: 225px;
+    object-fit: contain;
+    background: white;
+    padding: 10px
+}
+
+/* 让解释段与图像由边线分隔。 */
+.network-card div {
+    border-top: 1px solid var(--line);
+    padding: 16px
+}
+
+/* 控制共病结论的字号和行间距。 */
+.network-card p {
+    font-size: 14px;
+    line-height: 1.7
+}
+
+/* 长 CSV 文件名允许自动断行。 */
+.network-card small {
+    display: block;
+    overflow-wrap: anywhere
+}
+
+/* 报告图下载入口单独占据可识别的位置。 */
+.network-card a[download] {
+    display: inline-block;
+    margin-top: 9px
+}
+
+/* 报告导出使用白色背景，适合嵌入 Word。 */
+.report {
+    background: white
+}
+
+/* 截图时隐藏导航、链接与表单，只保留科研图件。 */
+.report header,.report .back,.report .controls,.report .detail-link {
+    display: none
+}
+
+/* 去除详情页最大宽度，以使用完整报告视口。 */
+.report main {
+    padding: 0;
+    max-width: none
+}
+
+/* 截图时取消卡片边框，保留图件内部边距。 */
+.report .card {
+    border: 0;
+    border-radius: 0;
+    padding: 32px 48px
+}
+
+/* 设置普通报告图的绘图区高度。 */
+.report .plot {
+    height: 570px
+}
+
+/* 50 个地区一次性写入报告图，因此排名与热力图需要更高的画布。 */
+.report [data-key="state"] .plot,.report [data-key="heat"] .plot {
+    height: 1520px
+}
+
+/* 放大报告图片中的来源文字。 */
+.report .source {
+    font-size: 14px
+}
+
+/* 大屏兼顾阅读距离与总览高度，在充足空间下增加留白。 */
+@media(min-width:1200px) and (min-height:950px) {
+    /* 增加大屏横幅高度，显示更多社区背景。 */
+    .hero {
+        min-height: 145px
+    }
+    /* 大屏指标卡使用更宽边距，平衡数值与说明。 */
+    .metrics section {
+        padding: 14px 20px
+    }
+    /* 大屏卡片增加内边距，让图题与图形更易区分。 */
+    .card {
+        padding: 18px 20px 14px
+    }
+}
+
+/* 中等宽度下切换双列布局，减少坐标标签拥挤。 */
+@media(max-width:1150px) {
+    /* 将两类图库改成等宽双列。 */
+    .grid,.netgrid {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+    /* 指标名、数值和说明转为纵向排列。 */
+    .metrics section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start
+    }
+    /* 双列绘图区采用固定高度以保持图形清晰。 */
+    .plot {
+        height: 185px
+    }
+    /* 允许工具栏换行，给地区输入框留足空间。 */
+    .toolbar {
+        align-items: flex-start;
+        flex-wrap: wrap
+    }
+}
+
+/* 小屏优化为单列阅读，避免页面横向滚动。 */
+@media(max-width:700px) {
+    /* 缩小手机页面左右边距，增加可用图宽。 */
+    main {
+        padding: 10px
+    }
+    /* 小屏隐藏次要英文标识，保留中文项目名。 */
+    .brand span {
+        display: none
+    }
+    /* 减小窄屏页头两侧留白。 */
+    header {
+        padding: 0 12px
+    }
+    /* 在小屏降低品牌文字字号以容纳方向入口。 */
+    .brand {
+        font-size: 15px
+    }
+    /* 手机用单列展示每张图，便于逐张阅读。 */
+    .grid,.netgrid {
+        grid-template-columns: 1fr
+    }
+    /* 手机上的四个关键指标改排为两行两列。 */
+    .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+    }
+    /* 缩小横幅内边距，保留标题空间。 */
+    .hero {
+        padding: 16px
+    }
+    /* 小屏将标题和控件分成上下两行。 */
+    .toolbar {
+        display: block
+    }
+    /* 在地区控件上方留出与标题的距离。 */
+    .controls {
+        margin-top: 8px
+    }
+    /* 收紧手机卡片边距，尽量让图表占据可用宽度。 */
+    .card,.single .card {
+        padding: 12px
+    }
+    /* 手机详情页仍保留足够纵向空间。 */
+    .single .plot {
+        height: 420px
+    }
+    /* 设置手机总览图的高度以容纳轴标签。 */
+    .plot {
+        height: 200px
+    }
+    /* 约束输入框宽度，让定位按钮容易触及。 */
+    input {
+        max-width: 150px
+    }
+    /* 缩小方向导航项之间的间隔。 */
+    nav {
+        gap: 12px
+    }
+    /* 手机横幅标题用确定字号避免挤压。 */
+    .hero h1 {
+        font-size: 25px
+    }
+}

@@ -11,6 +11,31 @@
 识别枢纽疾病、桥接疾病与走进多病共存网络的门户疾病，并检验网络结构在肥胖与非肥胖
 人群之间是否不同。
 
+## 离线可视化与现场演示
+
+解压项目后双击 [看板首页](reports/figures/index.html)。方向 A 有六张可交互图，各图的“展开”可打开独立 HTML 和下载报告 PNG。首页输入地区缩写、中文名或英文名并点“定位”，或点击排名条，右下角热力图会同步定位。方向 B 的“多病共存”页收录六张原始定稿图，可点击放大。浏览已生成的页面只需现代浏览器。
+
+**从结果表一键重建（Windows）**。在项目根目录运行以下命令，或双击同名脚本。已验证 Python 3.14.6、Node.js 22.13.0、Microsoft Edge 158 和 ECharts 5.6.0。可视化 Python 入口只用标准库。导出 PNG 需要 Node.js 20 及以上与本机 Edge，使用其他 Chromium 浏览器时可将环境变量 `BRFSS_BROWSER` 指向可执行文件。
+
+```powershell
+.\src\visualization\build_visualization.cmd
+```
+
+脚本在可视化目录中执行 `npm.cmd install --offline --ignore-scripts --no-audit --no-fund`，从随包提供的 Playwright Core 压缩包安装锁定版本，然后运行 `python build.py --png`。只重建网页和图注时，在根目录执行 `python src/visualization/build.py`，无需安装 Node 依赖。完整分析的环境安装及原始数据前提见下面两个研究方向的运行说明。方向 A 完整重算还需要未随仓库分发的清洗数据 `vin_data.csv`。
+
+| 功能 | 源码或交付目录 |
+|---|---|
+| 读取结果表、核对行数、处理抑制值、生成图注 | `src/visualization/data.py` |
+| 生成总览、单图和方向 B 页面 | `src/visualization/build.py` |
+| 绘制六种统计图、置信区间和色标 | `src/visualization/charts.js` |
+| 地区定位、分页、联动与报告模式 | `src/visualization/interaction.js` |
+| 页面布局与报告用样式 | `src/visualization/style.css` |
+| 离线浏览器截图 | `src/visualization/export_png.cjs` |
+| HTML、方向 A 报告 PNG、方向 B 原图 | `reports/figures/`、`reports/figures/png/`、`reports/figures/b_figures/` |
+| 第 6 章图题、数据文件与结论 | [图表说明](docs/第6章图表说明.md) |
+
+方向 A 页面从 `reports/results/direction_a/viz/` 读数。教育最高档原值为 0.277456，按一位小数显示 27.7%，修正了任务说明示例中的舍入差异。方向 B 页面配套使用同一批次的定稿图和解读，更新分析时应同步更换图件并核对图注。首页社区场景图为 NanoBanana 生成的示意配图。
+
 ## 一、数据集
 
 | 项 | 说明 |
