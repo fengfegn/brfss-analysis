@@ -5,7 +5,7 @@
     PYTHONPATH=src .venv/bin/python -m brfss_analysis.direction_a.scripts.build_parquet
 
 产物：
-    data/processed/vin_data.parquet
+    data/processed/a_data.parquet
 """
 
 from __future__ import annotations

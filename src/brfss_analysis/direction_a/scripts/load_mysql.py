@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把清洗后的 vin_data.csv 导入 MySQL 事实表 fact_obesity。
+"""把清洗后的 a_data.csv 导入 MySQL 事实表 fact_obesity。
 
 用法：
     .venv/bin/python src/brfss_analysis/direction_a/scripts/load_mysql.py
@@ -27,7 +27,7 @@ import pymysql
 #   [0] scripts  [1] direction_a  [2] brfss_analysis  [3] src  [4] 仓库根
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 # 清洗后的输入 CSV，列顺序必须和下面 COLUMNS 严格一致
-CSV_PATH = ROOT / "data" / "processed" / "vin_data.csv"
+CSV_PATH = ROOT / "data" / "processed" / "a_data.csv"
 # .env 文件，用来读 MySQL 密码等敏感配置
 ENV_PATH = ROOT / ".env"
 

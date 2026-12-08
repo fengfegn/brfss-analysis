@@ -29,15 +29,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 # 数据目录：放原始数据和清洗后的 CSV
 DATA_DIR = ROOT / "data"
 # 已经处理好的方向 A 输入数据（清洗后的 CSV），分析代码从这里读
-PROCESSED_CSV = DATA_DIR / "processed" / "vin_data.csv"
-PARQUET_PATH = DATA_DIR / "processed" / "vin_data.parquet"
+PROCESSED_CSV = DATA_DIR / "processed" / "a_data.csv"
+PARQUET_PATH = DATA_DIR / "processed" / "a_data.parquet"
 
 # 分析结果输出目录：表格、图、可视化交付数据都落在 reports 下
 RESULTS_DIR = ROOT / "reports" / "direction_a"
 # 可视化同学要用的数据包（state_rate.csv、kpi.json 等）放在 viz 子目录
 VIZ_DIR = RESULTS_DIR / "viz"
 # SQL 脚本目录：建表、导入、校验 SQL 放这里
-SQL_DIR = ROOT / "src" / "sql"
+SQL_DIR = ROOT / "src" / "storage"
 # .env 文件路径：放数据库密码等敏感配置，不进版本库
 ENV_FILE = ROOT / ".env"
 

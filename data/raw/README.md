@@ -80,7 +80,7 @@ BRFSS 用数字表示“不知道/拒答”，不同变量规则不一致，直�
 
 ## 六、清洗与转换
 
-本仓库的清洗产物是 `data/processed/vin_data.csv`：
+本仓库的清洗产物是 `data/processed/a_data.csv`：
 
 | 项 | 原始 | 清洗后 |
 |---|---|---|

@@ -18,8 +18,8 @@ services:
       - --default-time-zone=+08:00
     volumes:
       - mysql-data:/var/lib/mysql
-      # 首次初始化时自动执行 src/sql/*.sql（仅数据卷为空时执行一次）
-      - ./src/sql:/docker-entrypoint-initdb.d:ro
+      # 首次初始化时自动执行 src/storage/*.sql（仅数据卷为空时执行一次）
+      - ./src/storage:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
