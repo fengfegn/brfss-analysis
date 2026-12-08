@@ -88,6 +88,7 @@ def html_page(title, content, style, scripts=""):
 
 # 地区输入框以缩写作为候选值，同时展示中英文名称供查找。
 def controls(data):
+    # 候选列表把标准地区缩写作为提交值，中英文名称供用户辨认。实际定位由 interaction.js 在浏览器中完成。
     options = "".join(
         f'<option value="{s["state_abbr"]}">{escape(s["state_name_cn"])} · {escape(s["state_name_en"])}</option>'
         for s in data["state"]
@@ -103,6 +104,7 @@ def controls(data):
 
 # 由一条规格生成卡片，详情页提供报告图下载，总览提供单图入口。
 def card(spec, single=False):
+    # key 串起结果表、图表容器和前端绘图函数。例如 income 卡片会生成 plot-income 容器，并由 incomeLine 提供折线配置。
     key, title, source, caption = spec
     if single:
         link = f'<a class="detail-link" href="png/{FILES[key]}.png" download>下载报告图 ↓</a>'
@@ -171,6 +173,7 @@ def overview(data, specs):
 # 按 F1 至 F6 顺序复用分析侧图件，在网页中展示 SVG 并提供 PNG 下载。
 def network_page():
     items = []
+    # 方向 B 每条配置对应一张分析侧生成的图。stem 用来定位 SVG 原图和 PNG 下载文件，finding 与 source 分别作为读图说明和数据出处。
     for stem, title, finding, source in B_FIGURES:
         # 同时检查两种格式，避免交付时查看原图或下载按钮指向缺失文件。
         for suffix in (".svg", ".png"):
@@ -212,12 +215,14 @@ def main():
     )
     style = (HERE / "style.css").read_text(encoding="utf-8")
     # 序列化为标准 JSON；转义小于号，阻止文本中的标签结束数据块。
+    # 保留中文使地区名可直接阅读；禁止 NaN 使浏览器能用 JSON.parse 解析。小样本的空率值已在读表阶段转换为 None，写入时成为 null。
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace(
         "<", r"\u003c"
     )
     # 内嵌数据、渲染库和图表逻辑，以支持 file://、断网演示和单个 HTML 的独立传阅。
     scripts = f'<script id="dataset" type="application/json">{payload}</script>'
     # 先加载 ECharts，再定义绘图函数，最后绑定需要这些函数的交互。
+    # charts.js 先读取 dataset 并定义 incomeLine 等函数；interaction.js 随后才会查找页面容器并调用这些函数，加载顺序对应二者的依赖关系。
     for file in ("vendor/echarts-5.6.0.min.js", "charts.js", "interaction.js"):
         code = (
             (HERE / file).read_text(encoding="utf-8").replace("</script", r"<\/script")
@@ -242,6 +247,7 @@ def main():
     # 依次生成 A 的独立图页，只有带地区维度的图才添加搜索控件。
     for number, spec in enumerate(specs, 1):
         key, title, source, finding = spec
+        # 排名和地区收入矩阵需要搜索、翻页；收入梯度等图展示全部覆盖地区的汇总值，直接复用同一张卡片即可。
         widgets = controls(data) if key in ("state", "heat") else ""
         content = (
             navigation("index")

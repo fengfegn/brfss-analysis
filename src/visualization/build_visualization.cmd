@@ -7,6 +7,7 @@ rem 使用随项目提供的依赖包离线安装导出工具，失败时跳到�
 call npm.cmd install --offline --ignore-scripts --no-audit --no-fund
 if errorlevel 1 goto failed
 rem 生成网页、图注以及全部报告 PNG，失败则返回非零状态。
+rem build.py 先从结果表生成 HTML，再通过 --png 调用浏览器截图。下一行检查整个流程的退出状态，供双击或命令行运行时识别失败。
 python build.py --png
 if errorlevel 1 goto failed
 popd

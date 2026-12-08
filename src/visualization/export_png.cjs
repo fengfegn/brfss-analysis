@@ -21,12 +21,14 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, offline: true });
         // 报告模式展开全部地区。截取整张卡片，保留标题、色标、置信区间和数据来源。
         for (const filename of process.argv.slice(2)) {
+            // 把单图文件转换成浏览器可打开的本地 URL，再附加 report 参数。页面据此展开完整地区列表，使导出的热力图包含所有地区。
             const url = pathToFileURL(path.join(folder, filename + ".html"));
             url.searchParams.set("report", "1");
             await page.goto(url.href);
             // 等待页面完成初始化且画布出现，再等待字体完成加载，避免截到空图。
             await page.locator("body[data-ready=true] canvas").first().waitFor();
             await page.evaluate(() => document.fonts.ready);
+            // 定位到卡片后只截取该元素，图题、图面、图注和来源随卡片一起保存；导出文件名与单图页对应。
             await page.locator(".card").screenshot({ path: path.join(output, filename + ".png") });
         }
         // 总览截图采用课程演示用的 1920×1080 尺寸，保留完整页面布局。

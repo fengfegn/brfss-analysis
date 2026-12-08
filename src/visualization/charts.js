@@ -1,6 +1,7 @@
 "use strict";
 
 // 图表层只接受导出表中的点估计和区间。所有计算均为单位转换或展示定位。
+// build.py 把七张结果表写进 HTML 的 dataset 元素。解析一次后，六张图按键取表，例如 survey.income 是按收入档位排好的记录。
 const survey = JSON.parse(document.getElementById("dataset").textContent);
 // 图表共享颜色和中文字体，让同类度量在不同图上保持一致。
 const teal = "#14776e";
@@ -9,6 +10,7 @@ const muted = "#516d6d";
 const line = "#dce7e3";
 const font = '"Microsoft YaHei", "PingFang SC", sans-serif';
 // rate、ci_lo 和 ci_hi 在输入中是比例，只有展示时才转换为百分数。
+// 例如收入第 2 档的 rate 为 0.390289，提示框显示 39.0%。坐标和区间仍使用原始小数，避免先舍入影响图形位置。
 const pct = value => (value * 100).toFixed(1) + "%";
 // 报告、单图和总览使用不同字号，适配各自的可读空间。
 const inReport = new URLSearchParams(location.search).has("report");
@@ -45,6 +47,7 @@ function base(grid, formatter) {
 // 自定义误差线：两端直接取分析表的上下限，横向排名与纵向分组图共用绘制逻辑。
 function errorBars(rows, horizontal) {
     return {type: "custom", silent: true, z: 4,
+        // 每组三个值按固定顺序交给 renderItem：分类索引、区间下限、区间上限。索引 i 同时对应条形的数据行，翻页后从当前页重新编号。
         data: rows.map((row, i) => [i, row.ci_lo, row.ci_hi]),
         renderItem: (_, api) => {
             // 由组索引和区间端点计算像素坐标，横向图与纵向图交换两个坐标分量。
@@ -70,6 +73,7 @@ function errorBars(rows, horizontal) {
 
 // 州排名、教育和城乡复用条形图逻辑，传入不同结果表和方向。
 function groupBars(rows, horizontal, selected) {
+    // 地区表的分类名来自 state_name_cn，教育和城乡表使用 label。下面只在总览中给较长的教育标签换行，提示框仍显示完整名称。
     const names = rows.map(row => row.state_name_cn || row.label);
     const labels = names.map(name => !isSingle && name === "大学毕业及以上" ? "大学毕业\n及以上" : name);
     // 将最高置信上界向上取整到十分位，保证误差线也在绘图区内。
@@ -95,6 +99,7 @@ function groupBars(rows, horizontal, selected) {
 
 // 按收入等级从低到高绘制，保留第二档高于第一档的局部转折。
 function incomeLine() {
+    // rows 中每一行对应一个收入档位；同一行的 level 决定横向位置，rate 决定圆点高度，ci_lo 和 ci_hi 决定该点上下的阴影范围。
     const rows = survey.income;
     const option = base({left: 48, right: 24, top: 17, bottom: 32}, p => rateText(rows[p.dataIndex], rows[p.dataIndex].label));
     option.xAxis = category(rows.map(r => "第" + r.level + "档"));
@@ -102,9 +107,12 @@ function incomeLine() {
     option.yAxis = valueAxis(undefined, 0.1);
     // 下界作透明基底，叠加区间宽度，色带上沿即原表的上界。
     option.series = [
+        // 第一层把堆叠起点垫到 ci_lo。折线隐藏且关闭鼠标响应，读者看到的是下一层填出的区间。
         {type: "line", stack: "ci", symbol: "none", silent: true, lineStyle: {opacity: 0}, data: rows.map(r => r.ci_lo)},
+        // 第二层与第一层同属 ci 堆叠组，高度取上限减下限。两层相加正好到 ci_hi，绿色区域因此覆盖上下限之间的部分。
         {type: "line", stack: "ci", symbol: "none", silent: true, lineStyle: {opacity: 0},
             areaStyle: {color: "#a4d6ca", opacity: 0.8}, data: rows.map(r => r.ci_hi-r.ci_lo)},
+        // 第三层独立绘制 rate。每个圆点对应一个收入档位，连线保留相邻档位间的升降。
         {type: "line", name: "加权肥胖率", symbol: "circle", symbolSize: isSingle ? 12 : 8,
             itemStyle: {color: teal}, lineStyle: {width: 3}, data: rows.map(r => r.rate)}];
     // 在同一档位同时命中多条系列时，按档位索引取出唯一原始记录。
@@ -124,6 +132,7 @@ function concentrationCurve(element) {
     // 两轴都使用 0 至 1 的范围，展示时改写为 0% 至 100%。
     option.xAxis = {...valueAxis(1, 0.25), name: "累计人口份额", nameLocation: "middle", nameGap: 29};
     option.yAxis = valueAxis(1, 0.25);
+    // 每个横坐标表示从最低收入档开始累加的人口份额。相同横坐标处，实线高于参考线表示这些人群占全部肥胖者的份额高于其人口份额。
     option.series = [
         {name: "平等线", type: "line", silent: true, symbol: "none", lineStyle: {type: "dashed", color: "#8b9998"},
             data: rows.map(r => [r.pop_share, r.equality])},
@@ -152,6 +161,7 @@ function heatmap(regions, selected) {
         const value = row.suppressed ? "样本不足" : row.rate === null ? "缺失" : pct(row.rate);
         return name + " · 第" + row.income_level + "档\n加权肥胖率　" + value + "\n有效样本数　" + row.n;
     });
+    // 热力图的每一列是收入档位，每一行是本页地区。纵轴反向后，本页排名第一的地区会与旁边排名图的第一条对齐。
     option.xAxis = category(levels.map(i => "第" + i + "档"));
     option.yAxis = category(regions.map(r => r.state_name_cn), true);
     option.series = [{type: "heatmap", data: cells.map(row => {
@@ -162,6 +172,7 @@ function heatmap(regions, selected) {
         return {value: [levels.indexOf(row.income_level), visible.get(row.state_abbr), row.rate ?? -1],
             cell: row, itemStyle: {color: band ? band.color : "#b9bfc1",
                 borderColor: row.state_abbr === selected ? "#a46122" : "#fff", borderWidth: row.state_abbr === selected ? 2 : 1},
+            // 独立图显示格内文字，深色格使用白字。比如 PR 第 7 档只有 43 条记录，文字读取抑制标记，显示“样本不足”。
             label: {show: isSingle, color: band && row.rate >= 0.4 ? "#fff" : ink,
                 formatter: missing ? (row.suppressed ? "样本不足" : "缺失") : pct(row.rate), fontSize: labelSize}};
     })}];

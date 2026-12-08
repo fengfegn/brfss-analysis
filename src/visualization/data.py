@@ -48,6 +48,7 @@ def typed_value(key, value):
 # 组织分析元数据、首页指标和七张表，作为绘图的共同输入。
 def load_results():
     folder = RESULTS / "direction_a" / "viz"
+    # manifest 保存每个导出文件应有的行数，kpi 保存总体指标。后面分别用它们检查表是否读全、填写首页指标卡。
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     data = {
         "manifest": manifest,
@@ -59,13 +60,16 @@ def load_results():
         rows = read_table(folder / filename)
         if len(rows) != manifest["files"][filename]["rows"]:
             raise ValueError(f"{filename} 行数与 manifest.json 不一致，请重新导出结果")
+        # DictReader 返回的每个单元格都是文本。逐行转换后，浏览器可以直接对 rate 作图、对 n 作比较，空单元格则会写成 JSON 的 null。
         data[key] = [{k: typed_value(k, v) for k, v in row.items()} for row in rows]
     # 地区按肥胖率降序排名，收入、教育和城乡沿分类编码排序。
     data["state"].sort(key=lambda row: row["rate"], reverse=True)
+    # 收入图横轴依次表示从低到高的七个档位。这里按档号排序，才能在相邻两档之间看出肥胖率先升后降的变化。
     for key in ("income", "edu", "urban"):
         data[key].sort(key=lambda row: row["level"])
     # 逐格核对 n<50、抑制标记和空率值是否一致。
     for cell in data["heat"]:
+        # 例如 n=43 的格子必须同时满足 suppressed=1、rate 为空。保留这一行才能在矩阵中画出灰格，并在悬停时说明有效人数。
         if cell["suppressed"] != int(cell["n"] < 50) or (
             cell["suppressed"] and cell["rate"] is not None
         ):
@@ -83,6 +87,7 @@ def chart_specs(data):
     concentration = data["index"][0]
     # 0/1 标记求和得到抑制格数；下方六个元组同时供页面与报告图注使用。
     hidden = sum(c["suppressed"] for c in data["heat"])
+    # 每条规格依次存放图表键、标题、数据来源和解读。build.py 按同一顺序拆包，页面卡片和第六章图注都使用这批结果。
     return [
         (
             "state",
